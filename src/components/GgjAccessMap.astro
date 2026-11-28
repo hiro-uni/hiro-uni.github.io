@@ -281,6 +281,69 @@
     image-rendering: pixelated;
   }
 
+  .map-surface :global(.venue-ripple) {
+    position: absolute;
+    width: clamp(54px, 8vw, 88px);
+    aspect-ratio: 1;
+    pointer-events: none;
+    translate: -50% -50%;
+  }
+
+  .map-surface :global(.marker-pin .venue-ripple) {
+    z-index: -1;
+    top: 100%;
+    left: 50%;
+  }
+
+  .map-surface:not([data-view="overview"])
+    .scene-overview
+    :global(.venue-ripple) {
+    display: none;
+  }
+
+  .map-surface :global(.venue-ripple::before),
+  .map-surface :global(.venue-ripple::after) {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid #ffed00;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px #4c351b,
+      0 0 7px #ffc400;
+    animation: venue-ripple 2.8s ease-out infinite;
+  }
+
+  .map-surface :global(.venue-ripple::after) {
+    animation-delay: -1.4s;
+  }
+
+  @keyframes venue-ripple {
+    0% {
+      opacity: 1;
+      scale: 0.28;
+    }
+    55% {
+      opacity: 0.9;
+      scale: 0.76;
+    }
+    100% {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-surface :global(.venue-ripple::before) {
+      animation: none;
+      scale: 0.56;
+    }
+
+    .map-surface :global(.venue-ripple::after) {
+      display: none;
+    }
+  }
+
   .map-surface :global(.map-marker[aria-pressed="true"] .marker-label),
   .map-surface :global(.map-marker:hover .marker-label) {
     background: #ffd447;

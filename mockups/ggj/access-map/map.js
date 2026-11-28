@@ -28,7 +28,7 @@
   const places = {
     hiroshima: {
       name: "広島駅",
-      icon: "station",
+      icon: "shinkansen",
       kind: "stop",
       category: "JR・広島電鉄",
       coords: { overview: geo.spots.hiroshima.overview },
@@ -38,7 +38,7 @@
     },
     itsukaichi: {
       name: "五日市エリア（会場）",
-      icon: "flag",
+      icon: "ggj",
       kind: "venue",
       category: "GGJ 2027 会場周辺",
       coords: { overview: geo.spots.itsukaichi.overview },
@@ -48,7 +48,7 @@
     },
     campus: {
       name: "広島工業大学",
-      icon: "flag",
+      icon: "ggj",
       kind: "venue",
       category: "GGJ会場・五日市キャンパス",
       coords: { local: geo.spots.campus.local },
@@ -61,7 +61,7 @@
     },
     jr: {
       name: "五日市駅",
-      icon: "station",
+      icon: "redWing",
       kind: "stop",
       category: "JR山陽本線・広電五日市駅",
       coords: {

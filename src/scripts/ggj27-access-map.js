@@ -25,7 +25,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const places = {
   hiroshima: {
     name: "JR広島駅",
-    icon: "station",
+    icon: "shinkansen",
     copy: "新幹線やJR在来線、広島電鉄が発着します。五日市駅へはJR山陽本線で向かえます。",
   },
   busCenter: {
@@ -33,10 +33,10 @@ const places = {
     icon: "bus",
     copy: "紙屋町のバスターミナル。路線バスや県内外への高速バス、広島空港行きのリムジンバスが発着します。",
   },
-  itsukaichi: { name: "五日市（会場）", icon: "flag" },
+  itsukaichi: { name: "五日市（会場）", icon: "ggj" },
   campus: {
     name: "広島工業大学",
-    icon: "flag",
+    icon: "ggj",
     copy: "GGJ 2027の会場は、五日市キャンパスの新4号館 4階418号室（HIT Innovation Lab）です。",
   },
   bus: {
@@ -56,7 +56,7 @@ const places = {
   },
   jr: {
     name: "JR五日市駅",
-    icon: "station",
+    icon: "redWing",
     copy: "JR山陽本線の駅。隣接する広電五日市駅や、南口の路線バスに乗り換えられます。",
   },
   kaikatsu: {
@@ -227,6 +227,13 @@ function showRoutes(plan) {
   }
 }
 
+function createVenueRipple() {
+  const ripple = document.createElement("span");
+  ripple.className = "venue-ripple";
+  ripple.setAttribute("aria-hidden", "true");
+  return ripple;
+}
+
 function createMarker({ spot, label, position = "above", next }) {
   const { name, icon } = places[spot];
   const marker = document.createElement("button");
@@ -239,6 +246,7 @@ function createMarker({ spot, label, position = "above", next }) {
   caption.textContent = label ?? name;
   const pin = document.createElement("span");
   pin.className = "marker-pin";
+  if (spot === "campus") pin.append(createVenueRipple());
   const image = document.createElement("img");
   image.alt = "";
   image.src = sprites.getIconDataUrl(icon, 2);
@@ -351,5 +359,11 @@ const setSeaTerrain = animateSea(
   },
   reducedMotion,
 );
+const overviewRipple = createVenueRipple();
+const [campusX, campusY] = pointFor("campus", "overview");
+overviewRipple.style.left = `${(campusX / geo.width) * 100}%`;
+overviewRipple.style.top = `${(campusY / geo.height) * 100}%`;
+overviewScene.append(overviewRipple);
+
 showView("overview");
 new ResizeObserver(positionMap).observe(map);
