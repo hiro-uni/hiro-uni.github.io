@@ -163,3 +163,35 @@ export function createRoutePlans(geo, busCenterPoint) {
     },
   };
 }
+
+export function sampleRouteDots(points, unitX, unitY) {
+  const sections = [];
+  let length = 0;
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i - 1];
+    const [nextX, nextY] = points[i];
+    const dx = nextX - x;
+    const dy = nextY - y;
+    const size = Math.hypot(dx * unitX, dy * unitY);
+    if (!size) continue;
+    sections.push({ x, y, dx, dy, start: length, size });
+    length += size;
+  }
+  if (!sections.length) return [];
+
+  const intervals = Math.round(length / 11);
+  let sectionIndex = 0;
+  return Array.from({ length: intervals + 1 }, (_, i) => {
+    const progress = intervals ? i / intervals : 0.5;
+    const distance = progress * length;
+    while (
+      sectionIndex < sections.length - 1 &&
+      distance > sections[sectionIndex].start + sections[sectionIndex].size
+    ) {
+      sectionIndex++;
+    }
+    const { x, y, dx, dy, start, size } = sections[sectionIndex];
+    const fraction = (distance - start) / size;
+    return { x: x + dx * fraction, y: y + dy * fraction, progress };
+  });
+}

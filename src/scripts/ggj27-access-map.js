@@ -2,10 +2,21 @@ import "../../mockups/ggj/access-map/geo-data.js";
 import "../../mockups/ggj/access-map/sprites.js";
 import "../../mockups/ggj/access-map/tiles.js";
 import { animateSea } from "./ggj27-access-map-sea.js";
-import { createRoutePlans } from "./ggj27-access-map-routes.js";
+import {
+  createRoutePlans,
+  sampleRouteDots,
+} from "./ggj27-access-map-routes.js";
+import { enableMapGestures } from "./ggj27-access-map-gestures.js";
 
 const section = document.querySelector("#access");
+const layout = section.querySelector(".access-layout");
 const map = section.querySelector(".map-surface");
+const expanded = section.querySelector(".map-expanded");
+const expand = section.querySelector(".map-expand");
+const expandedControls = map.querySelector(".map-expanded-controls");
+const collapse = map.querySelector(".map-collapse");
+const zoomIn = map.querySelector(".map-zoom-in");
+const zoomOut = map.querySelector(".map-zoom-out");
 const markers = section.querySelector(".map-markers");
 const back = section.querySelector(".map-back");
 const googleMapsLink = map.querySelector(".map-google-link");
@@ -23,6 +34,10 @@ const routeLayers = {
 };
 const { geo, sprites, renderTerrain } = window.GGJAccessMap;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const mobile = window.matchMedia(
+  "(max-width: 800px), (max-width: 1024px) and (pointer: coarse)",
+);
+const maxZoom = 4;
 
 const places = {
   hiroshima: {
@@ -150,6 +165,11 @@ const preparedTerrains = new Set();
 let currentView = "overview";
 let selectedSpot;
 let transitionTimer;
+let camera;
+let touchCamera;
+let activeRoute;
+let routeStartedAt;
+let drawnRouteSize;
 
 function pointFor(spot, terrain) {
   return overviewPoints[spot] ?? geo.spots[spot][terrain];
@@ -165,20 +185,27 @@ function cameraOffset(center, renderedSize, viewportSize, scale) {
   );
 }
 
+function fitOffset(offset, sceneSize, viewportSize) {
+  const remaining = viewportSize - sceneSize;
+  return remaining > 0
+    ? remaining / 2
+    : Math.min(0, Math.max(remaining, offset));
+}
+
 function positionMap() {
   const width = map.clientWidth;
   const height = map.clientHeight;
   if (!width || !height) return;
-  const terrainHeight = Math.max(
-    height,
-    Math.min((width * geo.height) / geo.width, height * 1.34),
-  );
+  const naturalHeight = (width * geo.height) / geo.width;
+  const terrainHeight = expanded.open
+    ? naturalHeight
+    : Math.max(height, Math.min(naturalHeight, height * 1.34));
   const unitX = width / geo.width;
   const unitY = terrainHeight / geo.height;
   map.style.setProperty("--terrain-height", `${terrainHeight}px`);
 
   const focus = {
-    overview: [geo.width / 2, 253],
+    overview: [geo.width * (expanded.open ? 0.58 : 0.5), 253],
     local: geo.spots.itsukaichi.overview,
     trip: [285, 315],
   }[currentView];
@@ -191,14 +218,47 @@ function positionMap() {
   const x = cameraOffset(focus[0] * unitX, width, width, scale);
   const y = cameraOffset(focus[1] * unitY, terrainHeight, height, scale);
   const localY = cameraOffset(322 * unitY, terrainHeight, height, 1);
-  overviewScene.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
-  localScene.style.transform = `translateY(${localY}px) scale(${currentView === "local" ? 1 : 0.9})`;
-
   const { terrain, pins } = views[currentView];
   const isLocal = terrain === "local";
-  const markerScale = isLocal ? 1 : scale;
-  const markerOffsetX = isLocal ? 0 : x;
-  const markerOffsetY = isLocal ? localY : y;
+  const defaultScale = isLocal ? 1 : scale;
+  const markerScale =
+    touchCamera?.scale ??
+    (expanded.open ? Math.max(1.25, defaultScale) : defaultScale);
+  let markerOffsetX = isLocal ? 0 : x;
+  let markerOffsetY = isLocal ? localY : y;
+  if (expanded.open) {
+    const centerX = touchCamera?.x ?? (isLocal ? 0.5 : focus[0] / geo.width);
+    const centerY = touchCamera?.y ?? (isLocal ? 322 : focus[1]) / geo.height;
+    markerOffsetX = fitOffset(
+      width / 2 - centerX * width * markerScale,
+      width * markerScale,
+      width,
+    );
+    markerOffsetY = fitOffset(
+      height / 2 - centerY * terrainHeight * markerScale,
+      terrainHeight * markerScale,
+      height,
+    );
+    zoomIn.disabled = markerScale >= maxZoom;
+    zoomOut.disabled = markerScale <= 1;
+  }
+
+  camera = {
+    width,
+    height,
+    terrainHeight,
+    x: markerOffsetX,
+    y: markerOffsetY,
+    scale: markerScale,
+    view: currentView,
+  };
+  const activeTransform = `translate(${markerOffsetX}px, ${markerOffsetY}px) scale(${markerScale})`;
+  overviewScene.style.transform = isLocal
+    ? `translate(${x}px, ${y}px) scale(${scale})`
+    : activeTransform;
+  localScene.style.transform = isLocal
+    ? activeTransform
+    : `translateY(${localY}px) scale(0.9)`;
   const { latMin, latMax, lonMin, lonMax } = geo[terrain].bounds;
   const longitudeSpan = lonMax - lonMin;
   const latitude =
@@ -226,6 +286,30 @@ function positionMap() {
     marker.style.top = `${markerOffsetY + (pinY + offset[1]) * unitY * markerScale}px`;
   });
   positionPanel();
+  positionRouteDots();
+}
+
+function moveMap(from, to, factor = 1) {
+  const bounds = map.getBoundingClientRect();
+  const scale = Math.min(maxZoom, Math.max(1, camera.scale * factor));
+  const ratio = scale / camera.scale;
+  const width = camera.width * scale;
+  const height = camera.terrainHeight * scale;
+  const offsetX =
+    to.x - bounds.left - (from.x - bounds.left - camera.x) * ratio;
+  const offsetY = to.y - bounds.top - (from.y - bounds.top - camera.y) * ratio;
+  touchCamera = {
+    x: (camera.width / 2 - fitOffset(offsetX, width, camera.width)) / width,
+    y: (camera.height / 2 - fitOffset(offsetY, height, camera.height)) / height,
+    scale,
+  };
+  positionMap();
+}
+
+function zoomMap(factor) {
+  const { left, top, width, height } = map.getBoundingClientRect();
+  const center = { x: left + width / 2, y: top + height / 2 };
+  moveMap(center, center, factor);
 }
 
 function positionPanel() {
@@ -262,40 +346,11 @@ function showRoutes(plan) {
   spotRoutes.hidden = !plan;
   routeTimes.replaceChildren();
   Object.values(routeLayers).forEach((layer) => layer.replaceChildren());
+  activeRoute = plan;
+  drawnRouteSize = undefined;
+  routeStartedAt = performance.now();
   if (!plan) return;
-
-  const layer = routeLayers[views[currentView].terrain];
-  plan.segments.forEach(({ mode, points, step }, index) => {
-    const svg = "http://www.w3.org/2000/svg";
-    const mask = document.createElementNS(svg, "mask");
-    mask.id = `access-route-mask-${index}`;
-    mask.setAttribute("maskUnits", "userSpaceOnUse");
-    mask.setAttribute("x", "0");
-    mask.setAttribute("y", "0");
-    mask.setAttribute("width", geo.width);
-    mask.setAttribute("height", geo.height);
-
-    const reveal = document.createElementNS(svg, "path");
-    reveal.setAttribute(
-      "d",
-      `M ${points.map(([x, y]) => `${x},${y}`).join(" L ")}`,
-    );
-    const outline = reveal.cloneNode();
-    const fill = reveal.cloneNode();
-    reveal.classList.add("route-reveal");
-    reveal.setAttribute("pathLength", "1");
-    reveal.style.setProperty("--route-delay", `${step * 360}ms`);
-    mask.append(reveal);
-
-    const dots = document.createElementNS(svg, "g");
-    dots.classList.add("route-dots");
-    dots.dataset.mode = mode;
-    dots.setAttribute("mask", `url(#${mask.id})`);
-    outline.classList.add("route-dot-outline");
-    fill.classList.add("route-dot-fill");
-    dots.append(outline, fill);
-    layer.append(mask, dots);
-  });
+  positionRouteDots();
 
   for (const { mode, label, minutes, legs } of plan.options) {
     const item = document.createElement("li");
@@ -305,6 +360,37 @@ function showRoutes(plan) {
     item.append(heading, legs);
     routeTimes.append(item);
   }
+}
+
+function positionRouteDots() {
+  if (!activeRoute || camera?.view !== currentView) return;
+  const unitX = (camera.width * camera.scale) / geo.width;
+  const unitY = (camera.terrainHeight * camera.scale) / geo.height;
+  if (drawnRouteSize?.x === unitX && drawnRouteSize.y === unitY) return;
+  drawnRouteSize = { x: unitX, y: unitY };
+  const layer = routeLayers[views[currentView].terrain];
+  const elapsed = performance.now() - routeStartedAt;
+  const svg = "http://www.w3.org/2000/svg";
+  const groups = activeRoute.segments.map(({ mode, points, step }) => {
+    const group = document.createElementNS(svg, "g");
+    group.classList.add("route-dots");
+    group.dataset.mode = mode;
+    for (const { x, y, progress } of sampleRouteDots(points, unitX, unitY)) {
+      const dot = document.createElementNS(svg, "ellipse");
+      dot.classList.add("route-dot");
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+      dot.setAttribute("rx", 3.2 / unitX);
+      dot.setAttribute("ry", 3.2 / unitY);
+      dot.style.setProperty(
+        "--route-delay",
+        `${step * 360 + progress * 460 - elapsed}ms`,
+      );
+      group.append(dot);
+    }
+    return group;
+  });
+  layer.replaceChildren(...groups);
 }
 
 function createVenueRipple() {
@@ -382,6 +468,7 @@ function showView(view) {
     preparedTerrains.add(terrain);
   }
   const changed = view !== currentView;
+  if (changed) touchCamera = undefined;
   const animate = changed && !reducedMotion.matches;
   clearTimeout(transitionTimer);
   map.toggleAttribute("data-animating", animate);
@@ -424,13 +511,57 @@ function closePanel() {
 panel.querySelector(".spot-close").addEventListener("click", closePanel);
 section.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !panel.hidden) {
+    event.preventDefault();
     event.stopPropagation();
     closePanel();
   }
 });
 
+const resetGestures = enableMapGestures(map, () => expanded.open, moveMap);
+
+function expandMap() {
+  layout.style.minHeight = `${map.offsetHeight}px`;
+  expandedControls.hidden = false;
+  expanded.append(map, panel);
+  expanded.showModal();
+  positionMap();
+  collapse.focus({ preventScroll: true });
+}
+
+function collapseMap() {
+  expanded.close();
+  resetGestures();
+  touchCamera = undefined;
+  expanded.before(map, panel);
+  layout.style.minHeight = "";
+  expandedControls.hidden = true;
+  expand.hidden = !mobile.matches;
+  positionMap();
+  if (mobile.matches) expand.focus({ preventScroll: true });
+}
+
+expand.addEventListener("click", expandMap);
+collapse.addEventListener("click", collapseMap);
+zoomIn.addEventListener("click", () => zoomMap(1.35));
+zoomOut.addEventListener("click", () => zoomMap(1 / 1.35));
+expanded.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  collapseMap();
+});
+
+mobile.addEventListener("change", () => {
+  if (expanded.open && !mobile.matches) collapseMap();
+  expand.hidden = !mobile.matches;
+});
+expand.hidden = !mobile.matches;
+
 map.addEventListener("click", (event) => {
-  if (currentView !== "overview" || event.target.closest("button, a")) return;
+  if (event.target.closest("button, a")) return;
+  if (mobile.matches && !expanded.open) {
+    expandMap();
+    return;
+  }
+  if (currentView !== "overview") return;
   const radius = Math.min(96, Math.max(36, map.clientWidth * 0.09));
   const nearby = views.overview.pins.find(({ spot, next }) => {
     if (!next) return false;
@@ -457,6 +588,9 @@ overviewRipple.style.left = `${(campusX / geo.width) * 100}%`;
 overviewRipple.style.top = `${(campusY / geo.height) * 100}%`;
 overviewScene.append(overviewRipple);
 googleMapsLink.querySelector("img").src = sprites.getIconDataUrl("mapLink", 1);
+section.querySelectorAll("[data-map-control-icon]").forEach((image) => {
+  image.src = sprites.getIconDataUrl(image.dataset.mapControlIcon);
+});
 
 showView("overview");
 new ResizeObserver(positionMap).observe(map);
