@@ -1,6 +1,7 @@
 import "../../mockups/ggj/access-map/geo-data.js";
 import "../../mockups/ggj/access-map/sprites.js";
 import "../../mockups/ggj/access-map/tiles.js";
+import { placesEn } from "../data/ggj-access-map-en.js";
 import { animateSea } from "./ggj27-access-map-sea.js";
 import {
   createRoutePlans,
@@ -9,6 +10,7 @@ import {
 import { enableMapGestures } from "./ggj27-access-map-gestures.js";
 
 const section = document.querySelector("#access");
+const english = section.dataset.language === "en";
 const layout = section.querySelector(".access-layout");
 const map = section.querySelector(".map-surface");
 const expanded = section.querySelector(".map-expanded");
@@ -156,7 +158,7 @@ const overviewPoints = {
   busCenter: overviewPoint(34.3953, 132.4566),
   ujina: overviewPoint(34.352502, 132.455026),
 };
-const routePlans = createRoutePlans(geo, overviewPoints.busCenter);
+const routePlans = createRoutePlans(geo, overviewPoints.busCenter, english);
 
 const preparedTerrains = new Set();
 let currentView = "overview";
@@ -323,15 +325,16 @@ function positionPanel() {
 function selectSpot(spot) {
   selectedSpot = spot;
   panel.hidden = !spot;
+  const place = english ? placesEn[spot] : places[spot];
   if (spot) {
-    spotName.textContent = places[spot].name;
-    spotCopy.textContent = places[spot].copy;
+    spotName.textContent = place.name;
+    spotCopy.textContent = place.copy;
   }
   const link = places[spot]?.link;
   spotLink.hidden = !link;
   if (link) {
     spotLink.href = link.url;
-    spotLink.textContent = link.label;
+    spotLink.textContent = place.linkLabel ?? link.label;
   }
   showRoutes(routePlans[currentView]?.[spot]);
   markers.querySelectorAll("button[aria-pressed]").forEach((marker) => {
@@ -354,7 +357,9 @@ function showRoutes(plan) {
     const item = document.createElement("li");
     const heading = document.createElement("strong");
     item.dataset.mode = mode;
-    heading.textContent = `${label} 約${minutes}分`;
+    heading.textContent = english
+      ? `${label} · ~${minutes} min`
+      : `${label} 約${minutes}分`;
     item.append(heading, legs);
     routeTimes.append(item);
   }
@@ -403,7 +408,8 @@ function createVenueRipple() {
 }
 
 function createMarker({ spot, label, position = "above", next }) {
-  const { name, icon } = places[spot];
+  const { icon } = places[spot];
+  const { name, pinLabel } = english ? placesEn[spot] : places[spot];
   const marker = document.createElement("button");
   marker.type = "button";
   marker.className = "map-marker";
@@ -411,7 +417,7 @@ function createMarker({ spot, label, position = "above", next }) {
   marker.dataset.position = position;
   const caption = document.createElement("span");
   caption.className = "marker-label";
-  caption.textContent = label ?? name;
+  caption.textContent = english ? (pinLabel ?? name) : (label ?? name);
   const pin = document.createElement("span");
   pin.className = "marker-pin";
   if (spot === "campus") pin.append(createVenueRipple());
@@ -422,7 +428,10 @@ function createMarker({ spot, label, position = "above", next }) {
   marker.append(caption, pin);
 
   if (next) {
-    marker.setAttribute("aria-label", `${caption.textContent}の地図を表示`);
+    marker.setAttribute(
+      "aria-label",
+      english ? `Open the ${name} map` : `${caption.textContent}の地図を表示`,
+    );
   } else {
     marker.setAttribute("aria-controls", panel.id);
     marker.setAttribute("aria-pressed", "false");

@@ -1,8 +1,22 @@
-<section id="access" class="section access-map" aria-labelledby="access-title">
+---
+interface Props {
+  language?: "ja" | "en";
+}
+
+const { language = "ja" } = Astro.props;
+const english = language === "en";
+---
+
+<section
+  id="access"
+  class="section access-map"
+  data-language={language}
+  aria-labelledby="access-title"
+>
   <div class="access-heading">
-    <h2 id="access-title">アクセス</h2>
+    <h2 id="access-title">{english ? "Access Map" : "アクセス"}</h2>
     <button class="map-expand" type="button" aria-haspopup="dialog" hidden>
-      地図を広げる
+      {english ? "Expand map" : "地図を広げる"}
     </button>
   </div>
   <div class="access-layout">
@@ -33,22 +47,32 @@
       <button
         class="map-back ggj-arrow-button"
         type="button"
-        aria-label="広島市周辺に戻る"
+        aria-label={
+          english ? "Back to the Hiroshima overview" : "広島市周辺に戻る"
+        }
         hidden
       >
         ‹
       </button>
       <div class="map-expanded-controls" hidden>
-        <button class="map-zoom-out" type="button" aria-label="地図を縮小">
+        <button
+          class="map-zoom-out"
+          type="button"
+          aria-label={english ? "Zoom out" : "地図を縮小"}
+        >
           <img alt="" width="26" height="26" data-map-control-icon="zoomOut" />
         </button>
-        <button class="map-zoom-in" type="button" aria-label="地図を拡大">
+        <button
+          class="map-zoom-in"
+          type="button"
+          aria-label={english ? "Zoom in" : "地図を拡大"}
+        >
           <img alt="" width="26" height="26" data-map-control-icon="zoomIn" />
         </button>
         <button
           class="map-collapse"
           type="button"
-          aria-label="拡大地図を閉じる"
+          aria-label={english ? "Close expanded map" : "拡大地図を閉じる"}
         >
           <img alt="" width="26" height="26" data-map-control-icon="close" />
         </button>
@@ -68,15 +92,29 @@
           <a href="https://www.openstreetmap.org/copyright">
             © OpenStreetMap contributors
           </a>
-          <span class="map-credit-gsi">/ 国土地理院</span>
+          <span class="map-credit-gsi">
+            /{" "}
+            {english ? (
+              <abbr title="Geospatial Information Authority of Japan">
+                GSI Japan
+              </abbr>
+            ) : (
+              "国土地理院"
+            )}
+          </span>
         </span>
       </div>
     </div>
-    <aside id="access-spot" class="spot-panel" aria-label="スポット解説" hidden>
+    <aside
+      id="access-spot"
+      class="spot-panel"
+      aria-label={english ? "Location details" : "スポット解説"}
+      hidden
+    >
       <button
         class="spot-close"
         type="button"
-        aria-label="スポット解説を閉じる"
+        aria-label={english ? "Close location details" : "スポット解説を閉じる"}
       >
         <img alt="" width="26" height="26" data-map-control-icon="close" />
       </button>
@@ -91,7 +129,10 @@
         <a class="spot-link" hidden></a>
       </div>
     </aside>
-    <dialog class="map-expanded" aria-label="アクセスマップ"></dialog>
+    <dialog
+      class="map-expanded"
+      aria-label={english ? "Access map" : "アクセスマップ"}
+    ></dialog>
   </div>
 </section>
 

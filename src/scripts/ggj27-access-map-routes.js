@@ -1,4 +1,6 @@
-const localOptions = [
+import { routesEn } from "../data/ggj-access-map-en.js";
+
+const localOptionsJa = [
   {
     mode: "rail",
     label: "広電＋徒歩",
@@ -21,7 +23,12 @@ function project(lat, lon, { bounds }, { width, height }) {
   ];
 }
 
-export function createRoutePlans(geo, busCenterPoint) {
+export function createRoutePlans(geo, busCenterPoint, english = false) {
+  const translations = english ? routesEn : {};
+  const localOptions = localOptionsJa.map((option) => ({
+    ...option,
+    ...translations[option.mode],
+  }));
   const { spots, local, overview } = geo;
   const { tramItsukaichi, busItsukaichi, walkRakuraku } = local.routes;
   const { jrMiyajima, ferryMiyajima } = overview.routes;
@@ -101,12 +108,14 @@ export function createRoutePlans(geo, busCenterPoint) {
             label: "JR山陽本線",
             legs: "五日市駅 → JR宮島口駅",
             minutes: 12,
+            ...translations.miyajimaRail,
           },
           {
             mode: "ferry",
             label: "フェリー",
             legs: "JR宮島口駅から桟橋へ徒歩で乗り換え → 宮島桟橋",
             minutes: 10,
+            ...translations.miyajimaFerry,
           },
         ],
         segments: [
@@ -132,7 +141,9 @@ export function createRoutePlans(geo, busCenterPoint) {
         options: localOptions.map((option) => ({
           ...option,
           minutes: option.minutes + 15,
-          legs: `JRで五日市駅へ 約15分 → ${option.legs}`,
+          legs: english
+            ? `JR to Itsukaichi (~15 min) → ${option.legs}`
+            : `JRで五日市駅へ 約15分 → ${option.legs}`,
         })),
         segments: [
           { mode: "rail", points: jrApproach, step: 0 },
@@ -146,12 +157,14 @@ export function createRoutePlans(geo, busCenterPoint) {
             label: "広電＋徒歩",
             legs: "広電で楽々園へ 約40分 → 徒歩 約15分",
             minutes: 55,
+            ...translations.busCenterRail,
           },
           {
             mode: "bus",
             label: "広電＋路線バス＋徒歩",
             legs: "広電で五日市へ 約36分 → バス 約6分 → 徒歩 約3分",
             minutes: 45,
+            ...translations.busCenterBus,
           },
         ],
         segments: [
