@@ -68,7 +68,7 @@
           <a href="https://www.openstreetmap.org/copyright">
             © OpenStreetMap contributors
           </a>
-          / 国土地理院
+          <span class="map-credit-gsi">/ 国土地理院</span>
         </span>
       </div>
     </div>
@@ -111,9 +111,18 @@
 </script>
 
 <style>
+  @font-face {
+    font-family: "DotGothic16 Map";
+    src: url("/ggj27/assets/dotgothic16-map.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+
   .section.access-map {
     --map-frame-ink: #20273a;
     --map-frame-paper: #fffefa;
+    --map-dot-font: "DotGothic16 Map", "Yu Gothic", sans-serif;
     color: #10265b;
     padding: 0.75rem 1rem 1.25rem;
   }
@@ -176,7 +185,7 @@
   }
 
   .map-expand {
-    font-size: 0.75rem;
+    font: 400 0.875rem / 1.1 var(--map-dot-font);
     white-space: nowrap;
   }
 
@@ -417,41 +426,28 @@
     image-rendering: pixelated;
   }
 
-  .map-surface :global(.map-marker[data-position="east"]) {
-    --distance-width: clamp(42px, 5vw, 56px);
-    display: grid;
-    grid-template-columns: auto var(--distance-width);
-    justify-items: center;
-    gap: 1px 4px;
-    transform: translate(-100%, calc(-1 * var(--pin-size) / 2));
+  .map-surface :global(.map-marker[data-position="southwest"]) {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: calc(3.25rem + env(safe-area-inset-bottom));
+    flex-direction: row-reverse;
+    transform: none;
   }
 
-  .map-surface :global([data-position="east"] .marker-label) {
-    grid-area: 2 / 1;
-  }
-
-  .map-surface :global([data-position="east"] .marker-pin) {
-    grid-area: 1 / 2;
+  .map-surface :global([data-position="southwest"] .marker-pin) {
     height: var(--pin-size);
   }
 
-  .map-surface :global([data-position="east"] .marker-pin::before) {
-    transform: rotate(-45deg);
+  .map-surface :global([data-position="southwest"] .marker-pin::before) {
+    transform: rotate(90deg);
   }
 
-  .map-surface :global(.marker-distance) {
-    grid-area: 2 / 2;
-    box-sizing: border-box;
-    width: 100%;
-    border: 1px solid #10265b;
-    border-radius: 3px;
-    background: #fff4b7;
-    image-rendering: pixelated;
+  .map-surface :global([data-position="southwest"] .marker-pin img) {
+    transform: translate(-50%, -50%) scaleX(-1);
   }
 
-  @media (max-width: 800px) {
-    .map-surface :global(.map-marker[data-position="east"]) {
-      translate: 0 24px;
+  @media (max-width: 380px) {
+    .map-surface :global(.map-marker[data-position="southwest"]) {
+      bottom: calc(29% + 1.5rem + env(safe-area-inset-bottom));
     }
   }
 
@@ -554,8 +550,7 @@
     background: var(--map-frame-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
     color: #10265b;
-    font-size: clamp(0.625rem, 1.3vw, 0.75rem);
-    font-weight: 800;
+    font: 400 clamp(0.75rem, 1.4vw, 0.875rem) / 1.1 var(--map-dot-font);
     text-decoration: none;
     white-space: nowrap;
     pointer-events: auto;
@@ -580,7 +575,7 @@
     padding: 4px 6px;
     border: 2px solid #fff;
     border-radius: 2px;
-    font: bold 10px/1 monospace;
+    font: 400 12px / 1 var(--map-dot-font);
     pointer-events: none;
   }
 
@@ -634,7 +629,7 @@
       gap: 1px;
       padding: 2px;
       border-width: 1px;
-      font-size: 8px;
+      font-size: 10px;
     }
 
     .compass-needle {
@@ -681,12 +676,16 @@
     order: -1;
     padding: 2px 5px;
     border-radius: 4px;
-    font-size: clamp(0.55rem, 1.1vw, 0.7rem);
+    font: 400 clamp(0.625rem, 1.1vw, 0.75rem) / 1.2 var(--map-dot-font);
   }
 
   .map-credit a {
     color: inherit;
     pointer-events: auto;
+  }
+
+  .map-credit-gsi {
+    white-space: nowrap;
   }
 
   .spot-panel {

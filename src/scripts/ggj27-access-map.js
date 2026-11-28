@@ -43,27 +43,26 @@ const places = {
   hiroshima: {
     name: "JR広島駅",
     icon: "shinkansen",
-    copy: "新幹線やJR在来線、広島電鉄が発着します。五日市駅へはJR山陽本線で向かえます。",
+    copy: "新幹線や山陽本線、広島電鉄が発着します。会場へはJR山陽本線で行くのが早いです。広電乗ってお昼に平和記念公園巡りもオススメ。",
   },
   busCenter: {
     name: "広島バスセンター",
     icon: "bus",
-    copy: "紙屋町のバスターミナル。路線バスや県内外への高速バス、広島空港行きのリムジンバスが発着します。",
+    copy: "広島市内のバスターミナル。市内の路線バスや県内外への高速バスが秒単位で発着します。",
   },
   airport: {
-    name: "広島空港",
+    name: "岩国錦帯橋空港",
     icon: "airplane",
-    distance: "+50km",
-    copy: "広島市の東にある空港です。空港から広島駅新幹線口・広島バスセンター・五日市駅北口へのバスが利用できます。",
+    copy: "東京と沖縄からぶっ飛びカードでひとっ飛び。会場へは最短たったの1.5時間。間違って広島空港で降りるとスゴく遠いよ。",
     link: {
-      url: "https://www.hij.airport.jp/access/timetable/index.html",
-      label: "空港バスの時刻表",
+      url: "https://www.iwakuni-airport.jp/access/access-bus/",
+      label: "岩国錦帯橋空港の連絡バス",
     },
   },
   ujina: {
-    name: "宇品港",
+    name: "広島港",
     icon: "ferry",
-    copy: "広島港宇品旅客ターミナルは、広島湾の船旅の玄関口です。JR広島駅からは広電や路線バスで「広島港」まで行けます。",
+    copy: "海の玄関口。江田島や呉、愛媛からの旅人を迎える。",
     link: {
       url: "https://www.city.hiroshima.lg.jp/facility/port/1026902/1035953/1014528.html",
       label: "宇品旅客ターミナルへのアクセス",
@@ -78,7 +77,7 @@ const places = {
   bus: {
     name: "広島工大入口",
     icon: "bus",
-    copy: "JR五日市駅南口を発着する路線バスの停留所です。広島工業大学の正門が近くにあります。",
+    copy: "バスで降りるならここ、JR五日市駅南口から乗ってね。大学の正門が近くだけど、本数少なめなので時間に気をつけて。",
   },
   rakuraku: {
     name: "楽々園電停",
@@ -88,7 +87,7 @@ const places = {
   honoyu: {
     name: "ほの湯 楽々園",
     icon: "onsen",
-    copy: "イオンタウン楽々園そばの温浴施設。露天風呂や休憩スペースがあります。",
+    copy: "楽々園の目の前の温浴施設。GGJで疲れた正気を露天風呂や休憩スペースで補おう。",
   },
   jr: {
     name: "JR五日市駅",
@@ -98,7 +97,7 @@ const places = {
   kaikatsu: {
     name: "快活CLUB",
     icon: "cafe",
-    copy: "JR五日市駅南口そばのネットカフェです。",
+    copy: "JR五日市駅南口そばのネットカフェ。鍵付き個室もあり。手軽にリフレッシュしよう。",
   },
   ferry: {
     name: "宮島口・桟橋",
@@ -108,7 +107,7 @@ const places = {
   miyajima: {
     name: "宮島（厳島神社）",
     icon: "torii",
-    copy: "海に立つ大鳥居と厳島神社で知られる島です。初日の昼やもう1泊して、どうぞお越しください。",
+    copy: "海にそびえ立つ大鳥居と神の島「厳島」。会場から鳥居まではたったの40分。初日の昼 や もう1泊 して観光しよう。",
   },
 };
 
@@ -118,7 +117,7 @@ const views = {
     pins: [
       { spot: "hiroshima", position: "below" },
       { spot: "busCenter", position: "left" },
-      { spot: "airport", position: "east" },
+      { spot: "airport", position: "southwest" },
       { spot: "ujina", position: "below" },
       { spot: "itsukaichi", next: "local" },
       { spot: "miyajima", label: "宮島", position: "right", next: "trip" },
@@ -156,8 +155,6 @@ const overviewPoints = {
   // Use the facility coordinates from the linked maps.
   busCenter: overviewPoint(34.3953, 132.4566),
   ujina: overviewPoint(34.352502, 132.455026),
-  // The pin points off the map from the Ōzu area.
-  airport: overviewPoint(34.3877, 132.493),
 };
 const routePlans = createRoutePlans(geo, overviewPoints.busCenter);
 
@@ -279,7 +276,8 @@ function positionMap() {
     zoom,
   });
   googleMapsLink.href = `https://www.google.com/maps/@?${params}`;
-  pins.forEach(({ spot, offset = [0, 0] }, index) => {
+  pins.forEach(({ spot, position, offset = [0, 0] }, index) => {
+    if (position === "southwest") return;
     const [pinX, pinY] = pointFor(spot, terrain);
     const marker = markers.children[index];
     marker.style.left = `${markerOffsetX + (pinX + offset[0]) * unitX * markerScale}px`;
@@ -405,7 +403,7 @@ function createVenueRipple() {
 }
 
 function createMarker({ spot, label, position = "above", next }) {
-  const { name, icon, distance } = places[spot];
+  const { name, icon } = places[spot];
   const marker = document.createElement("button");
   marker.type = "button";
   marker.className = "map-marker";
@@ -422,14 +420,6 @@ function createMarker({ spot, label, position = "above", next }) {
   image.src = sprites.getIconDataUrl(icon, 2);
   pin.append(image);
   marker.append(caption, pin);
-
-  if (distance) {
-    const distanceImage = document.createElement("img");
-    distanceImage.className = "marker-distance";
-    distanceImage.alt = distance;
-    distanceImage.src = sprites.getIconDataUrl("airportDistance");
-    marker.append(distanceImage);
-  }
 
   if (next) {
     marker.setAttribute("aria-label", `${caption.textContent}の地図を表示`);
