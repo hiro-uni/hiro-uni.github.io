@@ -174,7 +174,7 @@ main {
   isolation: isolate;
   border-radius: 10px;
   border: 2px solid #183446;
-  background: #1d9ab0;
+  background: #1b3657;
   --travel: 640ms cubic-bezier(0.25, 0.78, 0.3, 1);
   --map-x: 0%;
   --map-y: 0%;
@@ -428,7 +428,7 @@ main {
   width: 100%;
   height: auto;
   aspect-ratio: 240 / 90;
-  background: #1d9ab0;
+  background: #1b3657;
   border-radius: 8px;
   border: 2px solid #14262e;
 }

@@ -138,9 +138,9 @@ function createSeaLayer(canvas, area) {
       const phase = (time * 0.55 + offset) % 1;
       if (phase > 0.7) continue;
       const left = x + Math.floor(phase * 5);
-      ctx.fillStyle = "#126f88a0";
+      ctx.fillStyle = "#152d4ba0";
       ctx.fillRect(left - 4, y + 2, 12, 2);
-      ctx.fillStyle = phase < 0.36 ? "#a0e5e4bb" : "#62c6d09c";
+      ctx.fillStyle = phase < 0.36 ? "#8ca9b0bb" : "#53768a9c";
       ctx.fillRect(left, y - 2, 6, 2);
       ctx.fillRect(left - 3, y, 3, 2);
       ctx.fillRect(left + 6, y, 4, 2);
@@ -148,7 +148,7 @@ function createSeaLayer(canvas, area) {
 
     for (const [x, y, length, offset] of glints) {
       const shimmer = (1 + Math.sin(time * 2.1 + offset)) / 2;
-      ctx.fillStyle = shimmer > 0.55 ? "#c6f8ffdf" : "#87deef91";
+      ctx.fillStyle = shimmer > 0.55 ? "#a8bcbddf" : "#7392a591";
       ctx.fillRect(x, y, Math.round(length * (0.55 + shimmer * 0.45)), 2);
     }
 

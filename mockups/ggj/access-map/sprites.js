@@ -11,20 +11,20 @@
     s: "#263847", // building dark outline
     I: "#34315d", // Global Game Jam badge background
 
-    // Greens (foliage, pine, deciduous, bright highlights)
-    d: "#184f2f", // darkest pine shadow
-    p: "#266e39", // pine body
-    g: "#3b8f3e", // mid forest green
-    l: "#63b744", // sunlit grass/canopy
-    y: "#96d958", // bright lime highlight
-    m: "#75aa53", // muted meadow green
+    // Greens (foliage, pine, deciduous, highlights)
+    d: "#224437", // darkest pine shadow
+    p: "#31583f", // pine body
+    g: "#456b49", // mid forest green
+    l: "#658456", // sunlit grass/canopy
+    y: "#8ea268", // bright leaf highlight
+    m: "#7b8f60", // muted meadow green
     E: "#7a802e", // Hiroden bus olive
     A: "#545b24", // Hiroden bus olive shadow
 
     // Sakura & blossoms
-    P: "#f59bb8", // mid sakura pink
-    L: "#ffd2e2", // sakura highlight
-    D: "#c85b83", // sakura shadow
+    P: "#d2a0a8", // mid sakura pink
+    L: "#ebc6c7", // sakura highlight
+    D: "#a76679", // sakura shadow
 
     // Wood & earth & rocks
     t: "#593b25", // trunk dark
@@ -33,34 +33,35 @@
     R: "#4e4942", // rock dark
     r: "#7f7768", // rock mid
     C: "#b4aa93", // rock light
-    S: "#ede1ba", // sand / stone pavement
+    S: "#cebda0", // sand / stone pavement
 
     // Architecture walls & roofs
-    w: "#fbf4dc", // warm cream stucco
-    W: "#ded5bc", // shaded cream wall
-    X: "#f7f8fa", // bright crisp white facade (Nexus21 wings)
-    Z: "#c7d0da", // cool gray-white shaded wing (Nexus21 side)
+    w: "#e7d8b8", // warm cream stucco
+    W: "#c8b796", // shaded cream wall
+    X: "#eee9db", // warm white facade (Nexus21 wings)
+    Z: "#c4c5bc", // gray-white shaded wing (Nexus21 side)
     z: "#96a3b0", // deep precast shadow
     G: "#aab4bd", // concrete gray
     H: "#74818e", // shaded concrete
-    c: "#51a9cf", // glass cyan
-    Q: "#8ad4ce", // mint-teal curtain-wall glass highlight (Nexus21)
-    q: "#68ced6", // foam/wake
-    J: "#4b9896", // mint-teal curtain-wall mid glass (Nexus21)
+    c: "#618ba9", // blue window glass
+    Q: "#94b7b1", // teal curtain-wall glass highlight (Nexus21)
+    q: "#8aa5a9", // foam/wake
+    J: "#577e7c", // teal curtain-wall mid glass (Nexus21)
     j: "#2e6168", // mint-teal curtain-wall mullion/shadow (Nexus21)
-    B: "#2d6ca8", // bright blue glass/roof
-    N: "#1f4772", // deep navy roof/trim
-    T: "#c8573c", // terracotta roof/annex
+    B: "#3e6596", // blue glass/roof
+    N: "#283f66", // deep navy roof/trim
+    T: "#a75b46", // terracotta roof/annex
     h: "#9e442c", // dark terracotta shadow (Nexus21 circular wing)
     O: "#e67c4f", // bright orange/terracotta highlight
-    M: "#4b8b5b", // moss green roof
+    M: "#547653", // moss green roof
     V: "#d94a38", // vermilion (torii/shrine/red wing)
     v: "#962921", // dark vermilion
     Y: "#ffd447", // gold/yellow accent
+    F: "#ffed00", // venue ripple
     u: "#f0a629", // amber/gold shadow
 
     // Water & boat & steam
-    a: "#259ab0", // teal water
+    a: "#42667d", // blue river water
     f: "#ffffff", // crisp white
   };
 
@@ -353,30 +354,65 @@
 
     // 3. Hero Landmarks (Accurate Hiroshima, HIT Campus, Itsukaichi, Miyajima landmarks)
     hiroshimaCastle: [
-      "..........kYYk..........",
-      "..........kGGk..........",
-      "........kkGGGGkk........",
-      ".......kGGwwwwGGk.......",
-      "......kkGGGGGGGGkk......",
-      ".....kGGGwwwwwwGGGk.....",
-      "....kkGGGGGGGGGGGGkk....",
-      "...kGGGwwwwwwwwwwGGGk...",
-      "..kGGGGGGGGGGGGGGGGGGk..",
-      ".kGGwwwcwcwwwwcwcwwwGGk.",
-      "krrrrrrrrrrrrrrrrrrrrrrk",
-      "kRRrrRRrCRRrCRrRRrRRrRRk",
-      ".kkkkkkkkkkkkkkkkkkkkkk.",
+      ".........Y....Y.........",
+      ".........kkkkkk.........",
+      "........kHHHHGGk........",
+      ".......kHHHHHHHHk.......",
+      "........kWbttbwk........",
+      "........ktbWbbbk........",
+      ".......kHGGGGHHk........",
+      "......kHHHHHHHHHHk......",
+      ".......kWWbbbtWWk.......",
+      ".......ktbWttWbbk.......",
+      "......kHGGGGGGGGHk......",
+      ".....kHHHHHHHHHHHHk.....",
+      "......kWWbWWbbtWWk......",
+      "......ktbWttbbWbbk......",
+      ".....kHHGGGGGGGGHHk.....",
+      "....kHHHHHHHHHHHHHHk....",
+      ".....kWWbbbbbbbtWWk.....",
+      ".....ktbWttWttWbbbk.....",
+      "....kHHHGGGGGGGGHHHk....",
+      "...kHHHHHHHHHHHHHHHHk...",
+      "...kWWbbbbbbbbbbbtWWk...",
+      "...ktbWttWttWttWbbbbk...",
+      "...ktbbttbttbttbbbbbk...",
+      "...krrCrrCRrrCRrrRRrk...",
+      "..kCrRrCCrrRrCCrRrRRrk..",
+      ".kCrCrrRrCCrrRRrrRrrRRk.",
+      "krrCrCrRRrCrRrRRrRrRRRRk",
+      "kkkkkkkkkkkkkkkkkkkkkkkk",
     ],
     abombDome: [
-      ".....kkkk.....",
-      "...kkrkkrkk...",
-      "..krrkrrkrrk..",
-      ".kkOOOOOOOOkk.",
-      "kOOTTTTTTTTOOk",
-      "kTTwwkTTkwwTTk",
-      "kTTkwwTTwwkTTk",
-      "kTTTTTTTTTTTTk",
-      "kkkkkkkkkkkkkk",
+      "..........kkkk..........",
+      "........kkrrrRkk........",
+      ".......kr..r..Rrk.......",
+      "......kr..r.r..Rrk......",
+      "......kr..r.r..Rrk......",
+      ".....kr..r...R..Rrk.....",
+      ".....kr..r...R..Rrk.....",
+      ".....krrrrrrrrrrRrk.....",
+      ".....kCCCCCrrrrRRrk.....",
+      ".....krkCCrkCCrkRrk.....",
+      ".....krk..rk..rkRrk.....",
+      "...k.krk..rk..rkRrk..k..",
+      "..kCkkCCrrCCrrCCRrkkRrk.",
+      "..krCrCrCCrCrCCrRrCRRrk.",
+      ".krCrCCCCrCCCCrRRRCRRrRk",
+      ".kCrrCkCrCrCkCrrrRkCRRrk",
+      ".kCrCk.kCrCk.krrRk.kRRrk",
+      "kCrCrk.kCrCk.krRRk.kRRRk",
+      "kCCrCrCrCCrCrCrRRrCRrRRk",
+      ".kkkkkkkkkkkkkkkkkkkkkk.",
+    ],
+    peaceMuseum: [
+      ".kkkkkkkkkkkkk.",
+      "kwwwwwwwwwwwwwk",
+      "kNccNccNccNccNk",
+      "kWWWWWWWWWWWWWk",
+      ".k.k.k.k.k.k.k.",
+      ".k.k.k.k.k.k.k.",
+      "..rrrrrrrrrrr..",
     ],
     hiroshimaStation: [
       "..kkkkkkkkkkkkkkkkkkkkkkkk..",
@@ -578,20 +614,70 @@
 
   // Dedicated 16x16 UI pixel-art icons (used on markers & bottom access instruction cards)
   const ICON_DEFS = {
+    venueRipple: [
+      "...........tttttt...........",
+      "........tttFFFFFFttt........",
+      ".......tFFFFFFFFFFFFt.......",
+      ".....ttFFFttttttttFFFtt.....",
+      "....tFFFtt........ttFFFt....",
+      "...tFFtt............ttFFt...",
+      "...tFt................tFt...",
+      "..tFFt................tFFt..",
+      ".tFFt..................tFFt.",
+      ".tFFt..................tFFt.",
+      ".tFt....................tFt.",
+      "tFFt....................tFFt",
+      "tFFt....................tFFt",
+      "tFFt....................tFFt",
+      "tFFt....................tFFt",
+      "tFFt....................tFFt",
+      "tFFt....................tFFt",
+      ".tFt....................tFt.",
+      ".tFFt..................tFFt.",
+      ".tFFt..................tFFt.",
+      "..tFFt................tFFt..",
+      "...tFt................tFt...",
+      "...tFFtt............ttFFt...",
+      "....tFFFtt........ttFFFt....",
+      ".....ttFFFttttttttFFFtt.....",
+      ".......tFFFFFFFFFFFFt.......",
+      "........tttFFFFFFttt........",
+      "...........tttttt...........",
+    ],
+    mapLink: [
+      ".....ppbbbb.....",
+      "...rpppbbbbcc...",
+      "..rrrrpbbbbccc..",
+      "..rrr......ccc..",
+      ".rrr........ccc.",
+      ".rrr........ccg.",
+      ".oor........ccg.",
+      ".ooo........cgg.",
+      "..yoo......ggg..",
+      "..yygggggggggg..",
+      "...yygggggggg...",
+      "....yggggggg....",
+      ".....gggggg.....",
+      "......gggg......",
+      ".......gg.......",
+      ".......gg.......",
+    ],
     airplane: [
-      "......kk........",
+      ".....kk.........",
+      ".....kBk........",
       "......kBk.......",
-      ".......kBk......",
-      ".kk.....kBk.....",
-      ".kBk...kkBBkk...",
-      "..kBkkkBBBBBBkk.",
-      "..kBBBBBBBBBBBBk",
-      "..kNNBBBBBBBBkk.",
-      ".kNk...kkBBkk...",
-      ".kk.....kNk.....",
-      ".......kNk......",
+      ".kk....kBk......",
+      ".kZk....kBBk....",
+      "..kZk..kkBBBk...",
+      "..kXkkkXXBBXXkk.",
+      ".kXXXXXXXZXXXXZk",
+      "..kZZZZZZZZZNNk.",
+      "..kZk..kkNNNk...",
+      ".kZk....kNNk....",
+      ".kk....kNk......",
       "......kNk.......",
-      "......kk........",
+      ".....kNk........",
+      ".....kk.........",
     ],
     airportDistance: [
       "....kkk.kkk.k........",
@@ -731,12 +817,22 @@
       ".kkkkkkkkkkkk...",
     ],
     ferry: [
-      ".....kkkk.......",
-      "...kkffffkk.....",
-      "..kfccffccfk....",
-      ".kffffffffffk...",
-      "kVVVVVVVVVVVVk..",
-      "qqkkkkkkkkkkqq..",
+      "......kkk.......",
+      "......kBk.......",
+      ".....kkkkkk.....",
+      "....kffffZZk....",
+      "...kfccNccZZk...",
+      "...kfccNccZzk...",
+      "..kfffffffZZzk..",
+      "..kkkkkffkkkkk..",
+      ".kfffkfffZkZZZk.",
+      "kBBBffffffZZNNNk",
+      ".kBBBffffZZNNNk.",
+      "..kBBfffZZNNNk..",
+      "...kBBBBBNNNk...",
+      "....kkkkkkkk....",
+      "qq..qq..qq..qq..",
+      "..cc..cc..cc..cc",
     ],
     torii: [
       ".kkkkkkkkkkkkkk.",
@@ -780,7 +876,7 @@
     "sakuraLarge",
     "sakuraSmall",
   ]);
-  const FOLIAGE_PAL = { k: "#174027" };
+  const FOLIAGE_PAL = { k: "#1c352d" };
 
   const cache = {};
   function getSprite(name) {
@@ -795,13 +891,22 @@
     return cache[name];
   }
 
+  const MAP_LINK_PAL = {
+    r: "#f74643",
+    o: "#fb852b",
+    y: "#edca29",
+    p: "#a761c6",
+    b: "#407df4",
+    c: "#0ca4bc",
+    g: "#17b45e",
+  };
   const iconCache = {};
   function getIconDataUrl(name, pixelScale = 2) {
     const key = `${name}:${pixelScale}`;
     if (!iconCache[key]) {
       const def = ICON_DEFS[name];
       if (!def) throw new Error(`Unknown icon: ${name}`);
-      const raw = bakeMatrix(def);
+      const raw = bakeMatrix(def, name === "mapLink" ? MAP_LINK_PAL : null);
       const pad = 2;
       const out = makeCanvas(
         (raw.width + pad * 2) * pixelScale,

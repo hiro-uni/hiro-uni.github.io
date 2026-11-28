@@ -18,31 +18,42 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
-  // Cohesive SNES 16-bit world-map colors
+  // Discrete color ramps for terrain, with a narrow, pale surf line.
   const COL = {
-    seaDeep: hexRgb("#158298"),
-    seaMid: hexRgb("#1d9ab0"),
-    seaShelf: hexRgb("#2fb2c2"),
-    seaShallow: hexRgb("#5ccbd6"),
-    seaFoam: hexRgb("#d6f7f2"),
-    coastInk: hexRgb("#154354"),
+    seaDeep: hexRgb("#1b3657"),
+    seaDeepShade: hexRgb("#192f50"),
+    seaDeepLight: hexRgb("#203e60"),
+    seaMid: hexRgb("#274765"),
+    seaShelf: hexRgb("#365c74"),
+    seaShallow: hexRgb("#5b7c89"),
+    seaFoam: hexRgb("#adbeb8"),
+    coastInk: hexRgb("#283d4e"),
 
-    sandLight: hexRgb("#f2dfb2"),
-    sandDark: hexRgb("#d9be83"),
-    urbanBase: hexRgb("#d5dea0"),
-    urbanDense: hexRgb("#e3ddc4"),
-    urbanShade: hexRgb("#c4cf90"),
+    sandLight: hexRgb("#cdb793"),
+    sandDark: hexRgb("#ac9671"),
+    harborLight: hexRgb("#c7baa1"),
+    harborDark: hexRgb("#b6aa94"),
+    urbanBase: hexRgb("#aba680"),
+    urbanDense: hexRgb("#bcb091"),
+    urbanShade: hexRgb("#a19d73"),
 
-    green0: hexRgb("#95d855"), // sunlit lime crest
-    green1: hexRgb("#6ebe41"), // bright hillside
-    green2: hexRgb("#469a3d"), // mid lush green
-    green3: hexRgb("#2a7537"), // forest shadow
-    green4: hexRgb("#195130"), // deep ridge valley
-    crease: hexRgb("#153d29"),
+    green0: hexRgb("#7c9255"),
+    green1: hexRgb("#647e48"),
+    green2: hexRgb("#4e6e45"),
+    green3: hexRgb("#3d5d3b"),
+    green4: hexRgb("#304d35"),
+    crease: hexRgb("#253f30"),
 
-    cliffLight: hexRgb("#c8bc9d"),
-    cliffMid: hexRgb("#92866d"),
-    cliffDark: hexRgb("#5b5346"),
+    cliffLight: hexRgb("#b3a086"),
+    cliffMid: hexRgb("#87735e"),
+    cliffDark: hexRgb("#534639"),
+  };
+
+  const RIVER = {
+    water: "#42667d",
+    shimmer: "#6b8c96",
+    sand: "#c3b495",
+    bank: "#283d4e",
   };
 
   function setPx(data, w, x, y, rgb) {
@@ -200,10 +211,14 @@
             rgb = COL.seaFoam;
           } else if (d <= 2 || (d === 3 && dither < 2)) {
             rgb = COL.seaShallow;
-          } else if (d <= 5 || (d === 6 && dither < 2)) {
+          } else if (d <= 4 || (d === 5 && dither < 2)) {
             rgb = COL.seaShelf;
-          } else if (d <= 10 || (d === 11 && dither < 2)) {
+          } else if (d <= 7 || (d === 8 && dither < 2)) {
             rgb = COL.seaMid;
+          } else if (n < 0.13) {
+            rgb = COL.seaDeepShade;
+          } else if (n > 0.85) {
+            rgb = COL.seaDeepLight;
           } else {
             rgb = COL.seaDeep;
           }
@@ -246,7 +261,7 @@
               x,
               y,
               isReclaimedHarbor
-                ? [220, 214, 192]
+                ? COL.harborDark
                 : dither < 2
                   ? COL.sandLight
                   : COL.sandDark,
@@ -257,7 +272,7 @@
               tw,
               x,
               y,
-              isReclaimedHarbor ? [232, 226, 206] : COL.sandDark,
+              isReclaimedHarbor ? COL.harborLight : COL.sandDark,
             );
           } else {
             const isDowntown =
@@ -285,7 +300,7 @@
           continue;
         }
 
-        // 5-band SNES lush mountain ramp with strong sunlight contrast & Bayer dither
+        // Five hillside tones with Bayer dithering along the elevation bands.
         const score = elev * 0.065 + shade * 0.88;
         let rgb;
         if (score > 2.2 || (score > 1.7 && dither < 2)) {
@@ -320,10 +335,10 @@
         const rx = bx + Math.floor(hash2(bx, by, 22) * 8);
         const ry = by + Math.floor(hash2(bx, by, 23) * 3);
         const len = 3 + Math.floor(hash2(bx, by, 24) * 5);
-        octx.fillStyle = n < 0.07 ? "#b8f4f2" : "#56c7d2";
+        octx.fillStyle = n < 0.07 ? "#7896a0" : "#50758a";
         octx.fillRect(rx, ry, len, 1);
         if (n < 0.055) {
-          octx.fillStyle = "#3baec0";
+          octx.fillStyle = "#365c74";
           octx.fillRect(rx + 2, ry + 2, Math.max(2, len - 2), 1);
         }
       }
@@ -478,7 +493,9 @@
       const width = isLocal
         ? ({ river: 24, canal: 10 }[stream.kind] ?? 6)
         : i < 6
-          ? 11
+          ? i === 3
+            ? 8
+            : 11
           : i === 6
             ? 7
             : 4;
@@ -486,7 +503,7 @@
     });
   }
 
-  function mouthGradient(ctx, mouth, color, opaqueUntil, fadeUntil, endColor) {
+  function mouthGradient(ctx, mouth, color, opaqueUntil, fadeUntil) {
     const [[x, y], [endX, endY]] = mouth.slice(-2);
     const gradient = ctx.createLinearGradient(
       x - (endX - x) * 0.5,
@@ -495,7 +512,7 @@
       endY,
     );
     gradient.addColorStop(opaqueUntil, color);
-    gradient.addColorStop(fadeUntil, endColor);
+    gradient.addColorStop(fadeUntil, `${color}00`);
     return gradient;
   }
 
@@ -524,28 +541,28 @@
         }
         return maxX - minX < 220 && maxY - minY < 220;
       });
-      fillPolys(ctx, cleanPolys, "#28a9be", "#e6ddb7", 3.5);
-      fillPolys(ctx, cleanPolys, "#28a9be", "#174657", 1);
+      fillPolys(ctx, cleanPolys, RIVER.water, RIVER.sand, 3.5);
+      fillPolys(ctx, cleanPolys, RIVER.water, RIVER.bank, 1);
     } else if (polys && polys.length) {
       // On overview, pass pre-constructed moat/river polygons (not raw MVT waterarea tiles)
-      fillPolys(ctx, polys, "#28a9be", "#e6ddb7", 2.5);
-      fillPolys(ctx, polys, "#28a9be", "#174657", 1);
+      fillPolys(ctx, polys, RIVER.water, RIVER.sand, 2.5);
+      fillPolys(ctx, polys, RIVER.water, RIVER.bank, 1);
     }
 
     // 2. River streams (Ota 6 channels, Yahata River, western valley creeks)
     for (const { line, width, mouth } of channels) {
       const sand = mouth
-        ? mouthGradient(ctx, mouth, "#e6ddb7", 0, 0.43, "#e6ddb700")
-        : "#e6ddb7";
+        ? mouthGradient(ctx, mouth, RIVER.sand, 0, 0.43)
+        : RIVER.sand;
       const bank = mouth
-        ? mouthGradient(ctx, mouth, "#174657", 0, 0.43, "#17465700")
-        : "#174657";
+        ? mouthGradient(ctx, mouth, RIVER.bank, 0, 0.43)
+        : RIVER.bank;
       const water = mouth
-        ? mouthGradient(ctx, mouth, "#28a9be", 0.55, 1, "#28a9be00")
-        : "#28a9be";
+        ? mouthGradient(ctx, mouth, RIVER.water, 0.55, 1)
+        : RIVER.water;
       const shimmer = mouth
-        ? mouthGradient(ctx, mouth, "#4ec6d3", 0, 0.6, "#4ec6d300")
-        : "#4ec6d3";
+        ? mouthGradient(ctx, mouth, RIVER.shimmer, 0, 0.6)
+        : RIVER.shimmer;
       drawPolylines(ctx, [line], width + 4, sand);
       drawPolylines(ctx, [line], width + 2, bank);
       drawPolylines(ctx, [line], width, water);
@@ -555,20 +572,75 @@
 
   function paintRoads(ctx, major, secondary, minor, isLocal) {
     if (isLocal && minor && minor.length) {
-      drawPolylines(ctx, minor, 5, "#9c9783");
-      drawPolylines(ctx, minor, 3, "#efe8cf");
+      drawPolylines(ctx, minor, 5, "#94866f");
+      drawPolylines(ctx, minor, 3, "#d3c5a8");
     }
     if (secondary && secondary.length) {
-      drawPolylines(ctx, secondary, isLocal ? 9 : 4.5, "#676e76");
-      drawPolylines(ctx, secondary, isLocal ? 6.5 : 2.5, "#f7edd1");
+      drawPolylines(ctx, secondary, isLocal ? 9 : 4.5, "#736e60");
+      drawPolylines(ctx, secondary, isLocal ? 6.5 : 2.5, "#ded0b2");
     }
     if (major && major.length) {
-      drawPolylines(ctx, major, isLocal ? 12 : 6, "#4d5966");
-      drawPolylines(ctx, major, isLocal ? 9 : 4, "#f9e7b5");
+      drawPolylines(ctx, major, isLocal ? 12 : 6, "#59594f");
+      drawPolylines(ctx, major, isLocal ? 9 : 4, "#dcc494");
       if (isLocal) {
-        drawPolylines(ctx, major, 1.5, "#d8a84a", [6, 6]);
+        drawPolylines(ctx, major, 1.5, "#b2915a", [6, 6]);
       }
     }
+  }
+
+  // Widen the space between Honkawa and Motoyasu at overview scale so
+  // the park, the memorial axis, and the Dome's bank remain legible.
+  const honkawaParkBend = [
+    [746, 65],
+    [739, 80],
+    [734, 96],
+    [733, 119],
+  ];
+  const motoyasuParkBend = [
+    [746, 65],
+    [749, 76],
+    [755, 86],
+    [761, 101],
+    [760, 115],
+  ];
+  const peacePark = [
+    [746, 78],
+    [752, 84],
+    [757, 97],
+    [757, 112],
+    [754, 120],
+    [738, 122],
+    [736, 111],
+    [738, 95],
+    [741, 85],
+  ];
+
+  function paintPeacePark(ctx) {
+    fillPolys(ctx, [peacePark], "#81955e", "#4d694c", 2);
+    drawPolylines(
+      ctx,
+      [
+        [
+          [750, 87],
+          [747, 98],
+          [746, 116],
+        ],
+        [
+          [739, 110],
+          [754, 111],
+        ],
+      ],
+      2,
+      "#e3d5b1",
+    );
+    ctx.fillStyle = "#aab8a2";
+    ctx.fillRect(745, 95, 4, 9);
+    ctx.fillStyle = "#527887";
+    ctx.fillRect(746, 96, 2, 6);
+    ctx.fillStyle = "#665b47";
+    ctx.fillRect(745, 104, 4, 2);
+    ctx.fillStyle = "#eee2c6";
+    ctx.fillRect(746, 104, 2, 1);
   }
 
   function renderOverview(includeBoats) {
@@ -582,6 +654,7 @@
 
     // Pass 1: SNES Pixel Terrain & Sea Bathymetry (zero MVT tile grid rectangles!)
     renderPixelTerrain(canvas, dem, GW, GH, "overview");
+    paintPeacePark(ctx);
 
     // Pass 2: Rivers (Ota 6 channels, Yahata River, western streams) + Hiroshima Castle moat
     const [cxCastle, cyCastle] = spots.hiroshima_castle.overview;
@@ -593,7 +666,15 @@
         [cxCastle - 20, cyCastle + 16],
       ],
     ];
-    const channels = waterChannels(ov.vectors.streams, false);
+    const streams = [...ov.vectors.streams];
+    const honkawa = streams[2];
+    streams[2] = [
+      ...honkawa.slice(0, 2),
+      ...honkawaParkBend,
+      ...honkawa.slice(3),
+    ];
+    streams[3] = [...motoyasuParkBend, ...streams[3].slice(1)];
+    const channels = waterChannels(streams, false);
     paintWaterChannels(ctx, castleMoat, channels, false);
 
     // Pass 3: Roads & Railways (drawn cleanly over rivers for natural bridges, zero ■ squares)
@@ -626,6 +707,7 @@
     // Pass 4: Build clearance mask so foliage/houses respect rivers, rails, highways & landmarks
     const mask = createClearMask(W, H);
     mask.blockPolys(castleMoat);
+    mask.blockPolys([peacePark]);
     mask.blockPolylines(
       channels.map(({ line }) => line),
       14,
@@ -864,8 +946,8 @@
     pushSprite("sakuraSmall", cx + 18, cy + 7, 1.1, 11);
 
     const [ax, ay] = spots.abomb_dome.overview;
-    pushSprite("abombDome", ax, ay + 6, 1.3, 10);
-    pushSprite("oakBright", ax - 15, ay + 8, 1.0, 11);
+    pushSprite("abombDome", ax + 3, ay + 4, 1.15, 10);
+    pushSprite("peaceMuseum", 746, 119, 1, 10);
 
     const [hsx, hsy] = spots.hiroshima.overview;
     pushSprite("hiroshimaStation", hsx, hsy + 8, 1.35, 10);
@@ -912,20 +994,20 @@
     const [camX, camY] = spots.campus.local;
     const [gateX, gateY] = spots.maingate.local;
     ctx.save();
-    ctx.fillStyle = "#c4dca1";
-    ctx.strokeStyle = "#8aa869";
+    ctx.fillStyle = "#a2ae80";
+    ctx.strokeStyle = "#74845e";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(camX - 52, camY - 68, 175, 118, 10);
     ctx.fill();
     ctx.stroke();
     // Campus sports ground north-west of New Bldg 4
-    ctx.fillStyle = "#dfbf8a";
+    ctx.fillStyle = "#c3a57d";
     ctx.fillRect(Math.round(camX - 42), Math.round(camY - 58), 58, 42);
-    ctx.strokeStyle = "#f2dfb5";
+    ctx.strokeStyle = "#dfc49e";
     ctx.strokeRect(Math.round(camX - 40), Math.round(camY - 56), 54, 38);
     // Campus pedestrian plaza from 正門 -> Nexus21 -> 新4号館
-    ctx.strokeStyle = "#f3e8c6";
+    ctx.strokeStyle = "#d8c8a8";
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(gateX, gateY);

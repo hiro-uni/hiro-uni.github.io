@@ -8,9 +8,11 @@ const section = document.querySelector("#access");
 const map = section.querySelector(".map-surface");
 const markers = section.querySelector(".map-markers");
 const back = section.querySelector(".map-back");
+const googleMapsLink = map.querySelector(".map-google-link");
 const panel = section.querySelector(".spot-panel");
 const spotName = panel.querySelector(".spot-name");
 const spotCopy = panel.querySelector(".spot-copy");
+const spotLink = panel.querySelector(".spot-link");
 const spotRoutes = panel.querySelector(".spot-routes");
 const routeTimes = panel.querySelector(".route-times");
 const overviewScene = map.querySelector(".scene-overview");
@@ -33,7 +35,25 @@ const places = {
     icon: "bus",
     copy: "紙屋町のバスターミナル。路線バスや県内外への高速バス、広島空港行きのリムジンバスが発着します。",
   },
-  airport: { name: "広島空港", icon: "airplane", distance: "+50km" },
+  airport: {
+    name: "広島空港",
+    icon: "airplane",
+    distance: "+50km",
+    copy: "広島市の東にある空港です。空港から広島駅新幹線口・広島バスセンター・五日市駅北口へのバスが利用できます。",
+    link: {
+      url: "https://www.hij.airport.jp/access/timetable/index.html",
+      label: "空港バスの時刻表",
+    },
+  },
+  ujina: {
+    name: "宇品港",
+    icon: "ferry",
+    copy: "広島港宇品旅客ターミナルは、広島湾の船旅の玄関口です。JR広島駅からは広電や路線バスで「広島港」まで行けます。",
+    link: {
+      url: "https://www.city.hiroshima.lg.jp/facility/port/1026902/1035953/1014528.html",
+      label: "宇品旅客ターミナルへのアクセス",
+    },
+  },
   itsukaichi: { name: "五日市（会場）", icon: "ggj" },
   campus: {
     name: "広島工業大学",
@@ -84,6 +104,7 @@ const views = {
       { spot: "hiroshima", position: "below" },
       { spot: "busCenter", position: "left" },
       { spot: "airport", position: "east" },
+      { spot: "ujina", position: "below" },
       { spot: "itsukaichi", next: "local" },
       { spot: "miyajima", label: "宮島", position: "right", next: "trip" },
     ],
@@ -109,7 +130,6 @@ const views = {
   },
 };
 
-// Coordinates follow the map linked by the Hiroshima Bus Center.
 const { lonMin, lonMax, latMin, latMax } = geo.overview.bounds;
 function overviewPoint(lat, lon) {
   return [
@@ -118,7 +138,9 @@ function overviewPoint(lat, lon) {
   ];
 }
 const overviewPoints = {
+  // Use the facility coordinates from the linked maps.
   busCenter: overviewPoint(34.3953, 132.4566),
+  ujina: overviewPoint(34.352502, 132.455026),
   // The pin points off the map from the Ōzu area.
   airport: overviewPoint(34.3877, 132.493),
 };
@@ -146,6 +168,7 @@ function cameraOffset(center, renderedSize, viewportSize, scale) {
 function positionMap() {
   const width = map.clientWidth;
   const height = map.clientHeight;
+  if (!width || !height) return;
   const terrainHeight = Math.max(
     height,
     Math.min((width * geo.height) / geo.width, height * 1.34),
@@ -176,6 +199,26 @@ function positionMap() {
   const markerScale = isLocal ? 1 : scale;
   const markerOffsetX = isLocal ? 0 : x;
   const markerOffsetY = isLocal ? localY : y;
+  const { latMin, latMax, lonMin, lonMax } = geo[terrain].bounds;
+  const longitudeSpan = lonMax - lonMin;
+  const latitude =
+    latMax -
+    ((height / 2 - markerOffsetY) / (terrainHeight * markerScale)) *
+      (latMax - latMin);
+  const longitude =
+    lonMin +
+    ((width / 2 - markerOffsetX) / (width * markerScale)) * longitudeSpan;
+  // Google Maps uses a 256-pixel world at zoom 0 and accepts integer zoom levels.
+  const zoom = Math.round(
+    Math.log2((360 * width * markerScale) / (256 * longitudeSpan)),
+  );
+  const params = new URLSearchParams({
+    api: "1",
+    map_action: "map",
+    center: `${latitude.toFixed(6)},${longitude.toFixed(6)}`,
+    zoom,
+  });
+  googleMapsLink.href = `https://www.google.com/maps/@?${params}`;
   pins.forEach(({ spot, offset = [0, 0] }, index) => {
     const [pinX, pinY] = pointFor(spot, terrain);
     const marker = markers.children[index];
@@ -202,6 +245,12 @@ function selectSpot(spot) {
     spotName.textContent = places[spot].name;
     spotCopy.textContent = places[spot].copy;
   }
+  const link = places[spot]?.link;
+  spotLink.hidden = !link;
+  if (link) {
+    spotLink.href = link.url;
+    spotLink.textContent = link.label;
+  }
   showRoutes(routePlans[currentView]?.[spot]);
   markers.querySelectorAll("button[aria-pressed]").forEach((marker) => {
     marker.setAttribute("aria-pressed", String(marker.dataset.spot === spot));
@@ -216,15 +265,37 @@ function showRoutes(plan) {
   if (!plan) return;
 
   const layer = routeLayers[views[currentView].terrain];
-  for (const { mode, points, step } of plan.segments) {
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    const coordinates = points.map(([x, y]) => `${x},${y}`).join(" L ");
-    path.setAttribute("d", `M ${coordinates}`);
-    path.setAttribute("pathLength", "1");
-    path.dataset.mode = mode;
-    path.style.setProperty("--route-delay", `${step * 360}ms`);
-    layer.append(path);
-  }
+  plan.segments.forEach(({ mode, points, step }, index) => {
+    const svg = "http://www.w3.org/2000/svg";
+    const mask = document.createElementNS(svg, "mask");
+    mask.id = `access-route-mask-${index}`;
+    mask.setAttribute("maskUnits", "userSpaceOnUse");
+    mask.setAttribute("x", "0");
+    mask.setAttribute("y", "0");
+    mask.setAttribute("width", geo.width);
+    mask.setAttribute("height", geo.height);
+
+    const reveal = document.createElementNS(svg, "path");
+    reveal.setAttribute(
+      "d",
+      `M ${points.map(([x, y]) => `${x},${y}`).join(" L ")}`,
+    );
+    const outline = reveal.cloneNode();
+    const fill = reveal.cloneNode();
+    reveal.classList.add("route-reveal");
+    reveal.setAttribute("pathLength", "1");
+    reveal.style.setProperty("--route-delay", `${step * 360}ms`);
+    mask.append(reveal);
+
+    const dots = document.createElementNS(svg, "g");
+    dots.classList.add("route-dots");
+    dots.dataset.mode = mode;
+    dots.setAttribute("mask", `url(#${mask.id})`);
+    outline.classList.add("route-dot-outline");
+    fill.classList.add("route-dot-fill");
+    dots.append(outline, fill);
+    layer.append(mask, dots);
+  });
 
   for (const { mode, label, minutes, legs } of plan.options) {
     const item = document.createElement("li");
@@ -240,12 +311,17 @@ function createVenueRipple() {
   const ripple = document.createElement("span");
   ripple.className = "venue-ripple";
   ripple.setAttribute("aria-hidden", "true");
+  ripple.style.setProperty(
+    "--ripple-image",
+    `url("${sprites.getIconDataUrl("venueRipple", 1)}")`,
+  );
   return ripple;
 }
 
 function createMarker({ spot, label, position = "above", next }) {
   const { name, icon, distance } = places[spot];
-  const marker = document.createElement(distance ? "span" : "button");
+  const marker = document.createElement("button");
+  marker.type = "button";
   marker.className = "map-marker";
   marker.dataset.spot = spot;
   marker.dataset.position = position;
@@ -267,9 +343,7 @@ function createMarker({ spot, label, position = "above", next }) {
     distanceImage.alt = distance;
     distanceImage.src = sprites.getIconDataUrl("airportDistance");
     marker.append(distanceImage);
-    return marker;
   }
-  marker.type = "button";
 
   if (next) {
     marker.setAttribute("aria-label", `${caption.textContent}の地図を表示`);
@@ -382,6 +456,7 @@ const [campusX, campusY] = pointFor("campus", "overview");
 overviewRipple.style.left = `${(campusX / geo.width) * 100}%`;
 overviewRipple.style.top = `${(campusY / geo.height) * 100}%`;
 overviewScene.append(overviewRipple);
+googleMapsLink.querySelector("img").src = sprites.getIconDataUrl("mapLink", 1);
 
 showView("overview");
 new ResizeObserver(positionMap).observe(map);
