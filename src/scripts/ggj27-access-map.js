@@ -3,6 +3,10 @@ import "../../mockups/ggj/access-map/palette.js";
 import "../../mockups/ggj/access-map/sprites.js";
 import "../../mockups/ggj/access-map/tiles.js";
 import { placesEn } from "../data/ggj-access-map-en.js";
+import {
+  calculateMapCamera,
+  moveMapCamera,
+} from "./ggj27-access-map-camera.js";
 import { animateSea } from "./ggj27-access-map-sea.js";
 import {
   createRoutePlans,
@@ -36,7 +40,6 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const mobile = window.matchMedia(
   "(max-width: 800px), (max-width: 1024px) and (pointer: coarse)",
 );
-const maxZoom = 4;
 
 const places = {
   hiroshima: {
@@ -108,6 +111,7 @@ const places = {
     copy: "海にそびえ立つ大鳥居と神の島「厳島」。会場から鳥居まではたったの40分。初日の昼 や もう1泊 して観光しよう。",
   },
 };
+const localizedPlaces = english ? placesEn : places;
 
 const views = {
   overview: {
@@ -128,6 +132,7 @@ const views = {
   },
   local: {
     terrain: "local",
+    initialSpot: "campus",
     pins: [
       { spot: "campus", position: "right" },
       { spot: "bus", position: "right" },
@@ -139,6 +144,7 @@ const views = {
   },
   trip: {
     terrain: "overview",
+    initialSpot: "miyajima",
     pins: [
       { spot: "jr", position: "below" },
       { spot: "ferry", position: "left" },
@@ -164,6 +170,7 @@ const routePlans = createRoutePlans(geo, overviewPoints.busCenter, english);
 const preparedTerrains = new Set();
 let currentView = "overview";
 let selectedSpot;
+let markerBySpot;
 let transitionTimer;
 let camera;
 let touchCamera;
@@ -175,23 +182,6 @@ function pointFor(spot, terrain) {
   return overviewPoints[spot] ?? geo.spots[spot][terrain];
 }
 
-function cameraOffset(center, renderedSize, viewportSize, scale) {
-  return Math.min(
-    0,
-    Math.max(
-      viewportSize - renderedSize * scale,
-      viewportSize / 2 - center * scale,
-    ),
-  );
-}
-
-function fitOffset(offset, sceneSize, viewportSize) {
-  const remaining = viewportSize - sceneSize;
-  return remaining > 0
-    ? remaining / 2
-    : Math.min(0, Math.max(remaining, offset));
-}
-
 function boundsOverlap(a, b) {
   return (
     a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
@@ -199,13 +189,13 @@ function boundsOverlap(a, b) {
 }
 
 function updateAirportVisibility() {
-  if (currentView !== "overview") return;
-  const airport = markers.querySelector('[data-spot="airport"]');
+  const airport = markerBySpot.get("airport");
+  if (!airport) return;
   if (!mobile.matches) {
     airport.style.visibility = "";
     return;
   }
-  const miyajima = markers.querySelector('[data-spot="miyajima"]');
+  const miyajima = markerBySpot.get("miyajima");
   const miyajimaPin = miyajima.querySelector(".marker-pin");
   const miyajimaInView = boundsOverlap(
     map.getBoundingClientRect(),
@@ -220,87 +210,17 @@ function updateAirportVisibility() {
   airport.style.visibility = miyajimaInView && !overlapsAirport ? "" : "hidden";
 }
 
-function positionMap() {
-  const width = map.clientWidth;
-  const height = map.clientHeight;
-  if (!width || !height) return;
-  const naturalHeight = (width * geo.height) / geo.width;
-  const terrainHeight = expanded.open
-    ? naturalHeight
-    : Math.max(height, Math.min(naturalHeight, height * 1.34));
-  const unitX = width / geo.width;
-  const unitY = terrainHeight / geo.height;
-  map.style.setProperty("--terrain-height", `${terrainHeight}px`);
-
-  const expandedOverview = expanded.open && currentView === "overview";
-  const focus = {
-    overview: expandedOverview ? [288, 344] : [geo.width / 2, 253],
-    local: geo.spots.campus.overview,
-    trip: [285, 315],
-  }[currentView];
-  const scale =
-    currentView === "local"
-      ? 2.4
-      : currentView === "trip"
-        ? Math.min(1.72, (2 * height) / terrainHeight)
-        : 1;
-  const x = cameraOffset(focus[0] * unitX, width, width, scale);
-  const y = cameraOffset(focus[1] * unitY, terrainHeight, height, scale);
-  const localY = cameraOffset(322 * unitY, terrainHeight, height, 1);
-  const { terrain, pins } = views[currentView];
-  const isLocal = terrain === "local";
-  const defaultScale = isLocal ? 1 : scale;
-  // The reference shows 590 map pixels vertically at 2.3×. Keep that framing on tall phones.
-  const expandedScale = expandedOverview
-    ? Math.min(maxZoom, Math.max(2.3, height / (590 * unitY)))
-    : Math.max(1.25, defaultScale);
-  const markerScale =
-    touchCamera?.scale ?? (expanded.open ? expandedScale : defaultScale);
-  let markerOffsetX = isLocal ? 0 : x;
-  let markerOffsetY = isLocal ? localY : y;
-  if (expanded.open) {
-    const centerX = touchCamera?.x ?? (isLocal ? 0.5 : focus[0] / geo.width);
-    const centerY = touchCamera?.y ?? (isLocal ? 322 : focus[1]) / geo.height;
-    markerOffsetX = fitOffset(
-      width / 2 - centerX * width * markerScale,
-      width * markerScale,
-      width,
-    );
-    markerOffsetY = fitOffset(
-      height / 2 - centerY * terrainHeight * markerScale,
-      terrainHeight * markerScale,
-      height,
-    );
-  }
-
-  camera = {
-    width,
-    height,
-    terrainHeight,
-    x: markerOffsetX,
-    y: markerOffsetY,
-    scale: markerScale,
-    view: currentView,
-  };
-  const activeTransform = `translate(${markerOffsetX}px, ${markerOffsetY}px) scale(${markerScale})`;
-  overviewScene.style.transform = isLocal
-    ? `translate(${x}px, ${y}px) scale(${scale})`
-    : activeTransform;
-  localScene.style.transform = isLocal
-    ? activeTransform
-    : `translateY(${localY}px) scale(0.9)`;
+function updateGoogleMapsLink(terrain) {
+  const { width, height, terrainHeight, x, y, scale } = camera;
   const { latMin, latMax, lonMin, lonMax } = geo[terrain].bounds;
   const longitudeSpan = lonMax - lonMin;
   const latitude =
-    latMax -
-    ((height / 2 - markerOffsetY) / (terrainHeight * markerScale)) *
-      (latMax - latMin);
+    latMax - ((height / 2 - y) / (terrainHeight * scale)) * (latMax - latMin);
   const longitude =
-    lonMin +
-    ((width / 2 - markerOffsetX) / (width * markerScale)) * longitudeSpan;
+    lonMin + ((width / 2 - x) / (width * scale)) * longitudeSpan;
   // Google Maps uses a 256-pixel world at zoom 0 and accepts integer zoom levels.
   const zoom = Math.round(
-    Math.log2((360 * width * markerScale) / (256 * longitudeSpan)),
+    Math.log2((360 * width * scale) / (256 * longitudeSpan)),
   );
   const params = new URLSearchParams({
     api: "1",
@@ -309,40 +229,66 @@ function positionMap() {
     zoom,
   });
   googleMapsLink.href = `https://www.google.com/maps/@?${params}`;
-  pins.forEach(({ spot, offset = [0, 0] }, index) => {
+}
+
+function positionMarkers({ terrain, pins }) {
+  const { width, terrainHeight, x, y, scale } = camera;
+  const unitX = width / geo.width;
+  const unitY = terrainHeight / geo.height;
+  for (const { spot, position, offset = [0, 0] } of pins) {
     // The airport lies outside the map and uses screen-relative positioning.
-    if (spot === "airport") return;
+    if (position === "west-edge") continue;
     const [pinX, pinY] = pointFor(spot, terrain);
-    const marker = markers.children[index];
-    marker.style.left = `${markerOffsetX + (pinX + offset[0]) * unitX * markerScale}px`;
-    marker.style.top = `${markerOffsetY + (pinY + offset[1]) * unitY * markerScale}px`;
-  });
+    const marker = markerBySpot.get(spot);
+    marker.style.left = `${x + (pinX + offset[0]) * unitX * scale}px`;
+    marker.style.top = `${y + (pinY + offset[1]) * unitY * scale}px`;
+  }
   updateAirportVisibility();
+}
+
+function sceneTransform({ x, y, scale }) {
+  return `translate(${x}px, ${y}px) scale(${scale})`;
+}
+
+function positionMap() {
+  const { clientWidth: width, clientHeight: height } = map;
+  if (!width || !height) return;
+  camera = calculateMapCamera(geo, {
+    width,
+    height,
+    view: currentView,
+    expanded: expanded.open,
+    touchCamera,
+  });
+  const view = views[currentView];
+  const { terrainHeight, inactiveFrame } = camera;
+  const isLocal = view.terrain === "local";
+  map.style.setProperty("--terrain-height", `${terrainHeight}px`);
+  overviewScene.style.transform = sceneTransform(
+    isLocal ? inactiveFrame : camera,
+  );
+  localScene.style.transform = sceneTransform(isLocal ? camera : inactiveFrame);
+  updateGoogleMapsLink(view.terrain);
+  positionMarkers(view);
   positionPanel();
   positionRouteDots();
 }
 
 function moveMap(from, to, factor = 1) {
-  const bounds = map.getBoundingClientRect();
-  const scale = Math.min(maxZoom, Math.max(1, camera.scale * factor));
-  const ratio = scale / camera.scale;
-  const width = camera.width * scale;
-  const height = camera.terrainHeight * scale;
-  const offsetX =
-    to.x - bounds.left - (from.x - bounds.left - camera.x) * ratio;
-  const offsetY = to.y - bounds.top - (from.y - bounds.top - camera.y) * ratio;
-  touchCamera = {
-    x: (camera.width / 2 - fitOffset(offsetX, width, camera.width)) / width,
-    y: (camera.height / 2 - fitOffset(offsetY, height, camera.height)) / height,
-    scale,
-  };
+  touchCamera = moveMapCamera(
+    camera,
+    from,
+    to,
+    map.getBoundingClientRect(),
+    factor,
+  );
   positionMap();
 }
 
 function positionPanel() {
   if (!selectedSpot) return;
-  const { left, right } = markers
-    .querySelector(`[data-spot="${selectedSpot}"]`)
+  const { left, right } = markerBySpot
+    .get(selectedSpot)
     .getBoundingClientRect();
   const bounds = map.getBoundingClientRect();
   panel.dataset.side =
@@ -352,7 +298,7 @@ function positionPanel() {
 function selectSpot(spot) {
   selectedSpot = spot;
   panel.hidden = !spot;
-  const place = english ? placesEn[spot] : places[spot];
+  const place = localizedPlaces[spot];
   if (spot) {
     spotName.textContent = place.name;
     spotCopy.textContent = place.copy;
@@ -364,9 +310,10 @@ function selectSpot(spot) {
     spotLink.textContent = place.linkLabel ?? link.label;
   }
   showRoutes(routePlans[currentView]?.[spot]);
-  markers.querySelectorAll("button[aria-pressed]").forEach((marker) => {
-    marker.setAttribute("aria-pressed", String(marker.dataset.spot === spot));
-  });
+  for (const [markerSpot, marker] of markerBySpot) {
+    if (marker.hasAttribute("aria-pressed"))
+      marker.setAttribute("aria-pressed", String(markerSpot === spot));
+  }
   positionPanel();
 }
 
@@ -427,7 +374,8 @@ function positionRouteDots() {
 
 function createMarker({ spot, label, labelEn, position = "above", next }) {
   const { icon } = places[spot];
-  const { name, pinLabel } = english ? placesEn[spot] : places[spot];
+  const { name, pinLabel } = localizedPlaces[spot];
+  const hasRoute = Boolean(routePlans[currentView]?.[spot]);
   const marker = document.createElement("button");
   marker.type = "button";
   marker.className = "map-marker";
@@ -456,7 +404,7 @@ function createMarker({ spot, label, labelEn, position = "above", next }) {
     marker.setAttribute("aria-controls", panel.id);
     marker.setAttribute("aria-pressed", "false");
   }
-  if (routePlans[currentView]?.[spot]) {
+  if (hasRoute) {
     marker.addEventListener("focus", () => {
       if (selectedSpot !== spot && marker.matches(":focus-visible"))
         selectSpot(spot);
@@ -466,11 +414,7 @@ function createMarker({ spot, label, labelEn, position = "above", next }) {
     if (next) {
       showView(next);
       if (event.detail === 0) back.focus({ preventScroll: true });
-    } else if (
-      event.detail === 0 &&
-      selectedSpot === spot &&
-      routePlans[currentView]?.[spot]
-    ) {
+    } else if (event.detail === 0 && selectedSpot === spot && hasRoute) {
       selectSpot(spot);
     } else {
       selectSpot(selectedSpot === spot ? undefined : spot);
@@ -489,7 +433,7 @@ function syncBackButton() {
 }
 
 function showView(view) {
-  const terrain = views[view].terrain;
+  const { terrain, pins, initialSpot } = views[view];
   const previousTerrain = views[currentView].terrain;
   if (!preparedTerrains.has(terrain)) {
     renderTerrain[terrain](false);
@@ -504,8 +448,9 @@ function showView(view) {
   currentView = view;
   map.dataset.view = view;
   syncBackButton();
-  markers.replaceChildren(...views[view].pins.map(createMarker));
-  selectSpot({ local: "campus", trip: "miyajima" }[view]);
+  markerBySpot = new Map(pins.map((pin) => [pin.spot, createMarker(pin)]));
+  markers.replaceChildren(...markerBySpot.values());
+  selectSpot(initialSpot);
   positionMap();
 
   if (animate) {
@@ -528,14 +473,13 @@ back.addEventListener("click", (event) => {
     collapseMap();
     return;
   }
-  const previous = currentView === "local" ? "campus" : "miyajima";
+  const previous = views[currentView].initialSpot;
   showView("overview");
-  if (event.detail === 0)
-    markers.querySelector(`[data-spot="${previous}"]`).focus();
+  if (event.detail === 0) markerBySpot.get(previous).focus();
 });
 
 function closePanel() {
-  const marker = markers.querySelector(`[data-spot="${selectedSpot}"]`);
+  const marker = markerBySpot.get(selectedSpot);
   marker?.focus({ preventScroll: true });
   selectSpot();
 }
@@ -598,7 +542,7 @@ map.addEventListener("click", (event) => {
   const radius = Math.min(96, Math.max(36, map.clientWidth * 0.09));
   const nearby = views.overview.pins.find(({ spot, next }) => {
     if (!next) return false;
-    const pin = markers.querySelector(`[data-spot="${spot}"] .marker-pin`);
+    const pin = markerBySpot.get(spot).querySelector(".marker-pin");
     const { left, top, width, height } = pin.getBoundingClientRect();
     const dx = event.clientX - (left + width / 2);
     const dy = event.clientY - (top + height / 2);

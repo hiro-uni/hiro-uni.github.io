@@ -5,6 +5,9 @@ interface Props {
 
 const { language = "ja" } = Astro.props;
 const english = language === "en";
+const backLabel = english
+  ? "Back to the Hiroshima overview"
+  : "広島市周辺に戻る";
 ---
 
 <section
@@ -48,12 +51,8 @@ const english = language === "en";
       <button
         class="map-back ggj-arrow-button"
         type="button"
-        aria-label={
-          english ? "Back to the Hiroshima overview" : "広島市周辺に戻る"
-        }
-        data-back-label={
-          english ? "Back to the Hiroshima overview" : "広島市周辺に戻る"
-        }
+        aria-label={backLabel}
+        data-back-label={backLabel}
         data-close-label={english ? "Close expanded map" : "拡大地図を閉じる"}
         hidden
       >
@@ -359,6 +358,7 @@ const english = language === "en";
   .map-surface :global(.map-marker) {
     --pin-size: clamp(17px, 3vw, 32px);
     --pin-height: calc(var(--pin-size) * 1.21);
+    --pin-image-width: 88%;
     position: absolute;
     display: flex;
     flex-direction: column;
@@ -376,6 +376,7 @@ const english = language === "en";
   @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
     .map-surface :global(.map-marker) {
       --pin-size: 26px;
+      --pin-image-width: 20px;
     }
 
     .map-surface :global(.map-marker::after) {
@@ -468,15 +469,9 @@ const english = language === "en";
     z-index: 1;
     top: 37%;
     left: 50%;
-    width: 88%;
+    width: var(--pin-image-width);
     transform: translate(-50%, -50%);
     image-rendering: pixelated;
-  }
-
-  @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
-    .map-surface :global(.marker-pin img) {
-      width: 20px;
-    }
   }
 
   .map-surface :global(.map-marker[data-position="west-edge"]) {
