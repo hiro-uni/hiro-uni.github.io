@@ -20,10 +20,6 @@ export const placesEn = {
     copy: "Hiroshima's sea gateway. Ferries and passenger boats connect the Ujina terminal with destinations including Etajima, Kure and Ehime.",
     linkLabel: "Getting to Ujina Passenger Terminal (Japanese)",
   },
-  itsukaichi: {
-    name: "Itsukaichi (venue area)",
-    pinLabel: "Itsukaichi (venue)",
-  },
   campus: {
     name: "Hiroshima Institute of Technology",
     pinLabel: "HIT Campus",

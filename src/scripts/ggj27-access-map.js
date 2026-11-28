@@ -16,10 +16,6 @@ const layout = section.querySelector(".access-layout");
 const map = section.querySelector(".map-surface");
 const expanded = section.querySelector(".map-expanded");
 const expand = section.querySelector(".map-expand");
-const expandedControls = map.querySelector(".map-expanded-controls");
-const collapse = map.querySelector(".map-collapse");
-const zoomIn = map.querySelector(".map-zoom-in");
-const zoomOut = map.querySelector(".map-zoom-out");
 const markers = section.querySelector(".map-markers");
 const back = section.querySelector(".map-back");
 const googleMapsLink = map.querySelector(".map-google-link");
@@ -71,7 +67,6 @@ const places = {
       label: "宇品旅客ターミナルへのアクセス",
     },
   },
-  itsukaichi: { name: "五日市（会場）", icon: "ggj" },
   campus: {
     name: "広島工業大学",
     icon: "ggj",
@@ -120,9 +115,14 @@ const views = {
     pins: [
       { spot: "hiroshima", position: "below" },
       { spot: "busCenter", position: "left" },
-      { spot: "airport", position: "southwest" },
+      { spot: "airport", position: "west-edge" },
       { spot: "ujina", position: "below" },
-      { spot: "itsukaichi", next: "local" },
+      {
+        spot: "campus",
+        label: "広島工業大学(会場)",
+        labelEn: "HIT Campus (Venue)",
+        next: "local",
+      },
       { spot: "miyajima", label: "宮島", position: "right", next: "trip" },
     ],
   },
@@ -192,6 +192,34 @@ function fitOffset(offset, sceneSize, viewportSize) {
     : Math.min(0, Math.max(remaining, offset));
 }
 
+function boundsOverlap(a, b) {
+  return (
+    a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+  );
+}
+
+function updateAirportVisibility() {
+  if (currentView !== "overview") return;
+  const airport = markers.querySelector('[data-spot="airport"]');
+  if (!mobile.matches) {
+    airport.style.visibility = "";
+    return;
+  }
+  const miyajima = markers.querySelector('[data-spot="miyajima"]');
+  const miyajimaPin = miyajima.querySelector(".marker-pin");
+  const miyajimaInView = boundsOverlap(
+    map.getBoundingClientRect(),
+    miyajimaPin.getBoundingClientRect(),
+  );
+  const overlapsAirport =
+    miyajimaInView &&
+    boundsOverlap(
+      airport.getBoundingClientRect(),
+      miyajima.getBoundingClientRect(),
+    );
+  airport.style.visibility = miyajimaInView && !overlapsAirport ? "" : "hidden";
+}
+
 function positionMap() {
   const width = map.clientWidth;
   const height = map.clientHeight;
@@ -204,9 +232,10 @@ function positionMap() {
   const unitY = terrainHeight / geo.height;
   map.style.setProperty("--terrain-height", `${terrainHeight}px`);
 
+  const expandedOverview = expanded.open && currentView === "overview";
   const focus = {
-    overview: [geo.width * (expanded.open ? 0.58 : 0.5), 253],
-    local: geo.spots.itsukaichi.overview,
+    overview: expandedOverview ? [288, 344] : [geo.width / 2, 253],
+    local: geo.spots.campus.overview,
     trip: [285, 315],
   }[currentView];
   const scale =
@@ -221,9 +250,12 @@ function positionMap() {
   const { terrain, pins } = views[currentView];
   const isLocal = terrain === "local";
   const defaultScale = isLocal ? 1 : scale;
+  // The reference shows 590 map pixels vertically at 2.3×. Keep that framing on tall phones.
+  const expandedScale = expandedOverview
+    ? Math.min(maxZoom, Math.max(2.3, height / (590 * unitY)))
+    : Math.max(1.25, defaultScale);
   const markerScale =
-    touchCamera?.scale ??
-    (expanded.open ? Math.max(1.25, defaultScale) : defaultScale);
+    touchCamera?.scale ?? (expanded.open ? expandedScale : defaultScale);
   let markerOffsetX = isLocal ? 0 : x;
   let markerOffsetY = isLocal ? localY : y;
   if (expanded.open) {
@@ -239,8 +271,6 @@ function positionMap() {
       terrainHeight * markerScale,
       height,
     );
-    zoomIn.disabled = markerScale >= maxZoom;
-    zoomOut.disabled = markerScale <= 1;
   }
 
   camera = {
@@ -279,13 +309,15 @@ function positionMap() {
     zoom,
   });
   googleMapsLink.href = `https://www.google.com/maps/@?${params}`;
-  pins.forEach(({ spot, position, offset = [0, 0] }, index) => {
-    if (position === "southwest") return;
+  pins.forEach(({ spot, offset = [0, 0] }, index) => {
+    // The airport lies outside the map and uses screen-relative positioning.
+    if (spot === "airport") return;
     const [pinX, pinY] = pointFor(spot, terrain);
     const marker = markers.children[index];
     marker.style.left = `${markerOffsetX + (pinX + offset[0]) * unitX * markerScale}px`;
     marker.style.top = `${markerOffsetY + (pinY + offset[1]) * unitY * markerScale}px`;
   });
+  updateAirportVisibility();
   positionPanel();
   positionRouteDots();
 }
@@ -305,12 +337,6 @@ function moveMap(from, to, factor = 1) {
     scale,
   };
   positionMap();
-}
-
-function zoomMap(factor) {
-  const { left, top, width, height } = map.getBoundingClientRect();
-  const center = { x: left + width / 2, y: top + height / 2 };
-  moveMap(center, center, factor);
 }
 
 function positionPanel() {
@@ -399,31 +425,22 @@ function positionRouteDots() {
   layer.replaceChildren(...groups);
 }
 
-function createVenueRipple() {
-  const ripple = document.createElement("span");
-  ripple.className = "venue-ripple";
-  ripple.setAttribute("aria-hidden", "true");
-  ripple.style.setProperty(
-    "--ripple-image",
-    `url("${sprites.getIconDataUrl("venueRipple", 1)}")`,
-  );
-  return ripple;
-}
-
-function createMarker({ spot, label, position = "above", next }) {
+function createMarker({ spot, label, labelEn, position = "above", next }) {
   const { icon } = places[spot];
   const { name, pinLabel } = english ? placesEn[spot] : places[spot];
   const marker = document.createElement("button");
   marker.type = "button";
   marker.className = "map-marker";
   marker.dataset.spot = spot;
+  marker.dataset.icon = icon;
   marker.dataset.position = position;
   const caption = document.createElement("span");
   caption.className = "marker-label";
-  caption.textContent = english ? (pinLabel ?? name) : (label ?? name);
+  caption.textContent = english
+    ? (labelEn ?? pinLabel ?? name)
+    : (label ?? name);
   const pin = document.createElement("span");
   pin.className = "marker-pin";
-  if (spot === "campus") pin.append(createVenueRipple());
   const image = document.createElement("img");
   image.alt = "";
   image.src = sprites.getIconDataUrl(icon, 2);
@@ -462,6 +479,15 @@ function createMarker({ spot, label, position = "above", next }) {
   return marker;
 }
 
+function syncBackButton() {
+  const overview = currentView === "overview";
+  back.hidden = overview && !expanded.open;
+  back.setAttribute(
+    "aria-label",
+    overview ? back.dataset.closeLabel : back.dataset.backLabel,
+  );
+}
+
 function showView(view) {
   const terrain = views[view].terrain;
   const previousTerrain = views[currentView].terrain;
@@ -477,7 +503,7 @@ function showView(view) {
   setSeaTerrain(terrain, animate && previousTerrain !== terrain);
   currentView = view;
   map.dataset.view = view;
-  back.hidden = view === "overview";
+  syncBackButton();
   markers.replaceChildren(...views[view].pins.map(createMarker));
   selectSpot({ local: "campus", trip: "miyajima" }[view]);
   positionMap();
@@ -498,7 +524,11 @@ function showView(view) {
 }
 
 back.addEventListener("click", (event) => {
-  const previous = currentView === "local" ? "itsukaichi" : "miyajima";
+  if (currentView === "overview") {
+    collapseMap();
+    return;
+  }
+  const previous = currentView === "local" ? "campus" : "miyajima";
   showView("overview");
   if (event.detail === 0)
     markers.querySelector(`[data-spot="${previous}"]`).focus();
@@ -523,11 +553,11 @@ const resetGestures = enableMapGestures(map, () => expanded.open, moveMap);
 
 function expandMap() {
   layout.style.minHeight = `${map.offsetHeight}px`;
-  expandedControls.hidden = false;
   expanded.append(map, panel);
   expanded.showModal();
+  syncBackButton();
   positionMap();
-  collapse.focus({ preventScroll: true });
+  back.focus({ preventScroll: true });
 }
 
 function collapseMap() {
@@ -536,24 +566,25 @@ function collapseMap() {
   touchCamera = undefined;
   expanded.before(map, panel);
   layout.style.minHeight = "";
-  expandedControls.hidden = true;
+  syncBackButton();
   expand.hidden = !mobile.matches;
   positionMap();
   if (mobile.matches) expand.focus({ preventScroll: true });
 }
 
 expand.addEventListener("click", expandMap);
-collapse.addEventListener("click", collapseMap);
-zoomIn.addEventListener("click", () => zoomMap(1.35));
-zoomOut.addEventListener("click", () => zoomMap(1 / 1.35));
 expanded.addEventListener("cancel", (event) => {
   event.preventDefault();
   collapseMap();
 });
 
 mobile.addEventListener("change", () => {
-  if (expanded.open && !mobile.matches) collapseMap();
+  if (expanded.open && !mobile.matches) {
+    collapseMap();
+    return;
+  }
   expand.hidden = !mobile.matches;
+  positionMap();
 });
 expand.hidden = !mobile.matches;
 
@@ -584,11 +615,6 @@ const setSeaTerrain = animateSea(
   },
   reducedMotion,
 );
-const overviewRipple = createVenueRipple();
-const [campusX, campusY] = pointFor("campus", "overview");
-overviewRipple.style.left = `${(campusX / geo.width) * 100}%`;
-overviewRipple.style.top = `${(campusY / geo.height) * 100}%`;
-overviewScene.append(overviewRipple);
 googleMapsLink.querySelector("img").src = sprites.getIconDataUrl("mapLink", 1);
 section.querySelectorAll("[data-map-control-icon]").forEach((image) => {
   image.src = sprites.getIconDataUrl(image.dataset.mapControlIcon);

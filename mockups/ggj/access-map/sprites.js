@@ -60,7 +60,6 @@
     V: brick[2], // torii and shrine
     v: brick[0],
     Y: gold[1],
-    F: gold[2], // venue ripple
     u: gold[0],
 
     // Water & boat & steam
@@ -652,18 +651,7 @@
 
   // Dedicated 16x16 UI pixel-art icons (used on markers & bottom access instruction cards)
   const ICON_DEFS = {
-    zoomIn: [
-      "...kkk...",
-      "...kck...",
-      "...kck...",
-      "kkkkckkkk",
-      "kccccccck",
-      "kkkkckkkk",
-      "...kck...",
-      "...kck...",
-      "...kkk...",
-    ],
-    zoomOut: [
+    minus: [
       ".........",
       ".........",
       ".........",
@@ -684,36 +672,6 @@
       ".kck.kck.",
       "kck...kck",
       "kk.....kk",
-    ],
-    venueRipple: [
-      "...........tttttt...........",
-      "........tttFFFFFFttt........",
-      ".......tFFFFFFFFFFFFt.......",
-      ".....ttFFFttttttttFFFtt.....",
-      "....tFFFtt........ttFFFt....",
-      "...tFFtt............ttFFt...",
-      "...tFt................tFt...",
-      "..tFFt................tFFt..",
-      ".tFFt..................tFFt.",
-      ".tFFt..................tFFt.",
-      ".tFt....................tFt.",
-      "tFFt....................tFFt",
-      "tFFt....................tFFt",
-      "tFFt....................tFFt",
-      "tFFt....................tFFt",
-      "tFFt....................tFFt",
-      "tFFt....................tFFt",
-      ".tFt....................tFt.",
-      ".tFFt..................tFFt.",
-      ".tFFt..................tFFt.",
-      "..tFFt................tFFt..",
-      "...tFt................tFt...",
-      "...tFFtt............ttFFt...",
-      "....tFFFtt........ttFFFt....",
-      ".....ttFFFttttttttFFFtt.....",
-      ".......tFFFFFFFFFFFFt.......",
-      "........tttFFFFFFttt........",
-      "...........tttttt...........",
     ],
     mapLink: [
       ".....ppbbbb.....",

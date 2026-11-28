@@ -51,33 +51,16 @@ const english = language === "en";
         aria-label={
           english ? "Back to the Hiroshima overview" : "広島市周辺に戻る"
         }
+        data-back-label={
+          english ? "Back to the Hiroshima overview" : "広島市周辺に戻る"
+        }
+        data-close-label={english ? "Close expanded map" : "拡大地図を閉じる"}
         hidden
       >
-        ‹
+        <span aria-hidden="true">‹</span>
+        <img alt="" width="26" height="26" data-map-control-icon="close" />
+        <img alt="" width="26" height="26" data-map-control-icon="minus" />
       </button>
-      <div class="map-expanded-controls" hidden>
-        <button
-          class="map-zoom-out"
-          type="button"
-          aria-label={english ? "Zoom out" : "地図を縮小"}
-        >
-          <img alt="" width="26" height="26" data-map-control-icon="zoomOut" />
-        </button>
-        <button
-          class="map-zoom-in"
-          type="button"
-          aria-label={english ? "Zoom in" : "地図を拡大"}
-        >
-          <img alt="" width="26" height="26" data-map-control-icon="zoomIn" />
-        </button>
-        <button
-          class="map-collapse"
-          type="button"
-          aria-label={english ? "Close expanded map" : "拡大地図を閉じる"}
-        >
-          <img alt="" width="26" height="26" data-map-control-icon="close" />
-        </button>
-      </div>
       <div class="map-footer">
         <div class="map-tools">
           <a class="map-google-link" target="_blank" rel="noopener noreferrer">
@@ -212,14 +195,7 @@ const english = language === "en";
     --travel: 640ms cubic-bezier(0.25, 0.78, 0.3, 1);
   }
 
-  .map-expanded-controls:not([hidden]) {
-    position: absolute;
-    top: max(8px, env(safe-area-inset-top));
-    right: max(8px, env(safe-area-inset-right));
-  }
-
-  .map-expand,
-  .map-expanded-controls button {
+  .map-expand {
     min-width: 44px;
     min-height: 44px;
     padding: 0 8px;
@@ -227,31 +203,12 @@ const english = language === "en";
     background: var(--map-frame-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
     color: var(--map-frame-ink);
-    font-weight: 800;
-  }
-
-  .map-expand {
     font: 400 0.875rem / 1.1 var(--map-dot-font);
     white-space: nowrap;
   }
 
-  .map-expanded-controls:not([hidden]) {
-    display: flex;
-    gap: 6px;
-  }
-
-  .map-expanded-controls button {
-    display: grid;
-    place-items: center;
-    padding: 0;
-  }
-
   [data-map-control-icon] {
     image-rendering: pixelated;
-  }
-
-  .map-expanded-controls button:disabled {
-    opacity: 0.6;
   }
 
   .map-expanded {
@@ -301,11 +258,6 @@ const english = language === "en";
     transition: opacity var(--travel);
   }
 
-  .map-expanded .map-back {
-    top: max(8px, env(safe-area-inset-top));
-    left: max(8px, env(safe-area-inset-left));
-  }
-
   .map-expanded .map-footer {
     right: max(8px, env(safe-area-inset-right));
     bottom: max(8px, env(safe-area-inset-bottom));
@@ -314,7 +266,7 @@ const english = language === "en";
 
   .map-expanded:has(.spot-panel:not([hidden])) .map-footer {
     bottom: auto;
-    top: calc(max(8px, env(safe-area-inset-top)) + 54px);
+    top: calc(max(8px, env(safe-area-inset-top)) + 56px);
   }
 
   .map-scene {
@@ -421,6 +373,18 @@ const english = language === "en";
     transform: translate(-50%, -100%);
   }
 
+  @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
+    .map-surface :global(.map-marker) {
+      --pin-size: 26px;
+    }
+
+    .map-surface :global(.map-marker::after) {
+      content: "";
+      position: absolute;
+      inset: -9px;
+    }
+  }
+
   .map-surface :global(.map-marker[data-position="below"]) {
     flex-direction: column-reverse;
     transform: translate(-50%, calc(-1 * var(--pin-height)));
@@ -509,91 +473,56 @@ const english = language === "en";
     image-rendering: pixelated;
   }
 
-  .map-surface :global(.map-marker[data-position="southwest"]) {
-    left: max(12px, env(safe-area-inset-left));
-    bottom: calc(3.25rem + env(safe-area-inset-bottom));
+  @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
+    .map-surface :global(.marker-pin img) {
+      width: 20px;
+    }
+  }
+
+  .map-surface :global(.map-marker[data-position="west-edge"]) {
+    left: max(8px, env(safe-area-inset-left));
+    bottom: calc(2.75rem + env(safe-area-inset-bottom));
     flex-direction: row-reverse;
     transform: none;
   }
 
-  .map-surface :global([data-position="southwest"] .marker-pin) {
+  .map-surface :global([data-position="west-edge"] .marker-pin) {
     height: var(--pin-size);
   }
 
-  .map-surface :global([data-position="southwest"] .marker-pin::before),
-  .map-surface :global([data-position="southwest"] .marker-pin::after) {
+  .map-surface :global([data-position="west-edge"] .marker-pin::before),
+  .map-surface :global([data-position="west-edge"] .marker-pin::after) {
     transform: rotate(90deg);
   }
 
-  .map-surface :global([data-position="southwest"] .marker-pin img) {
+  .map-surface :global([data-position="west-edge"] .marker-pin img) {
     top: 50%;
     left: 60%;
     transform: translate(-50%, -50%) scaleX(-1);
   }
 
-  @media (max-width: 380px) {
-    .map-surface :global(.map-marker[data-position="southwest"]) {
-      bottom: calc(29% + 1.5rem + env(safe-area-inset-bottom));
+  @media (prefers-reduced-motion: no-preference) {
+    .map-surface :global(.map-marker[data-icon="ggj"]) {
+      --venue-hop-height: 6px;
+    }
+
+    .map-surface :global(.map-marker[data-icon="ggj"][data-position="above"]) {
+      gap: calc(3px + var(--venue-hop-height));
+    }
+
+    .map-surface :global(.map-marker[data-icon="ggj"] .marker-pin) {
+      animation: venue-hop 2s steps(3, end) infinite;
     }
   }
 
-  .map-surface :global(.venue-ripple) {
-    position: absolute;
-    width: clamp(62px, 9vw, 100px);
-    aspect-ratio: 1;
-    pointer-events: none;
-    translate: -50% -50%;
-  }
-
-  .map-surface :global(.marker-pin .venue-ripple) {
-    z-index: -1;
-    top: 100%;
-    left: 50%;
-  }
-
-  .map-surface:not([data-view="overview"])
-    .scene-overview
-    :global(.venue-ripple) {
-    display: none;
-  }
-
-  .map-surface :global(.venue-ripple::before),
-  .map-surface :global(.venue-ripple::after) {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--ripple-image) center / contain no-repeat;
-    image-rendering: pixelated;
-    animation: venue-ripple 2.8s steps(7, end) infinite;
-  }
-
-  .map-surface :global(.venue-ripple::after) {
-    animation-delay: -1.4s;
-  }
-
-  @keyframes venue-ripple {
-    0% {
-      opacity: 0.85;
-      scale: 0.28;
-    }
-    55% {
-      opacity: 0.65;
-      scale: 0.76;
-    }
+  @keyframes venue-hop {
+    0%,
+    44%,
     100% {
-      opacity: 0;
-      scale: 1;
+      translate: 0 0;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .map-surface :global(.venue-ripple::before) {
-      animation: none;
-      scale: 0.56;
-    }
-
-    .map-surface :global(.venue-ripple::after) {
-      display: none;
+    22% {
+      translate: 0 calc(-1 * var(--venue-hop-height));
     }
   }
 
@@ -735,12 +664,44 @@ const english = language === "en";
     padding: 0;
   }
 
+  .map-back img {
+    display: none;
+  }
+
+  @media (max-width: 800px), (max-width: 1024px) and (pointer: coarse) {
+    .map-back span {
+      display: none;
+    }
+
+    .map-surface[data-view="overview"]
+      .map-back
+      [data-map-control-icon="close"],
+    .map-surface:not([data-view="overview"])
+      .map-back
+      [data-map-control-icon="minus"] {
+      display: block;
+    }
+
+    .map-back:not([hidden]) {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
   .map-surface .map-back:not([hidden]) {
     border: 2px solid var(--map-frame-ink);
     border-radius: 0;
     background: var(--map-frame-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
     color: var(--map-frame-ink);
+  }
+
+  .map-expanded .map-surface .map-back:not([hidden]) {
+    z-index: 1;
+    top: max(8px, env(safe-area-inset-top));
+    left: max(8px, env(safe-area-inset-left));
+    width: 48px;
+    height: 48px;
   }
 
   @media (max-width: 360px) {
@@ -761,7 +722,7 @@ const english = language === "en";
       translate: 0 -3px;
     }
 
-    .map-surface :global(.map-marker[data-spot="campus"]) {
+    .map-surface[data-view="local"] :global(.map-marker[data-spot="campus"]) {
       margin-top: 4px;
     }
   }
