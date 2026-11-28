@@ -412,7 +412,94 @@
     drawPolylines(ctx, lines, 3, tieColor, [2, 3]);
   }
 
-  function paintWaterChannels(ctx, polys, streams, isLocal) {
+  // Follow the stream order in geo-data.js. The last two points in each
+  // extension mark the shoreline and the end of the blend into the bay.
+  const overviewMouths = [
+    [
+      [607, 225],
+      [601, 249],
+    ], // Ota Floodway
+    [
+      [687, 245],
+      [682, 268],
+    ], // Tenma
+    [
+      [724, 264],
+      [724, 286],
+    ], // Honkawa
+    [
+      [770, 252],
+      [773, 276],
+    ], // Motoyasu
+    [
+      [815, 244],
+      [819, 266],
+    ], // Kyobashi
+    [
+      [916, 238],
+      [924, 260],
+    ], // Enko
+    [
+      [405, 249],
+      [408, 273],
+    ], // Yahata
+    [
+      [357, 255],
+      [366, 278],
+    ], // Okinoshita
+    [
+      [286, 284],
+      [295, 306],
+    ], // Kaino
+    [
+      [168, 424],
+      [178, 452],
+    ], // Mitarai
+  ];
+  // Local OSM lines can change order when the data is regenerated.
+  const localMouths = {
+    "391.9,586.8": [
+      [390, 608],
+      [391, 618],
+      [391, 642],
+    ],
+    "218.5,575.8": [
+      [246, 598],
+      [274, 612],
+      [313, 625],
+      [348, 633],
+    ],
+  };
+
+  function waterChannels(streams, isLocal) {
+    return streams.map((stream, i) => {
+      const points = stream.pts ?? stream;
+      const mouth = isLocal ? localMouths[points.at(-1)] : overviewMouths[i];
+      const width = isLocal
+        ? ({ river: 24, canal: 10 }[stream.kind] ?? 6)
+        : i < 6
+          ? 11
+          : i === 6
+            ? 7
+            : 4;
+      return { line: mouth ? [...points, ...mouth] : points, width, mouth };
+    });
+  }
+
+  function mouthGradient(ctx, mouth, color, opaqueUntil, fadeUntil, endColor) {
+    const [[x, y], [endX, endY]] = mouth.slice(-2);
+    const gradient = ctx.createLinearGradient(
+      x - (endX - x) * 0.5,
+      y - (endY - y) * 0.5,
+      endX,
+      endY,
+    );
+    gradient.addColorStop(opaqueUntil, color);
+    gradient.addColorStop(fadeUntil, endColor);
+    return gradient;
+  }
+
+  function paintWaterChannels(ctx, polys, channels, isLocal) {
     // 1. Only fill genuine river/moat polygons (never MVT tile-edge sea boxes!)
     if (isLocal) {
       const cleanPolys = (polys || []).filter((poly) => {
@@ -446,26 +533,23 @@
     }
 
     // 2. River streams (Ota 6 channels, Yahata River, western valley creeks)
-    if (streams && streams.length) {
-      for (let i = 0; i < streams.length; i++) {
-        const line = Array.isArray(streams[i]) ? streams[i] : streams[i].pts;
-        const kind = streams[i].kind || (i < 7 ? "river" : "stream");
-        const w = isLocal
-          ? kind === "river"
-            ? 24
-            : kind === "canal"
-              ? 10
-              : 6
-          : i < 6
-            ? 11
-            : i === 6
-              ? 7
-              : 4;
-        drawPolylines(ctx, [line], w + 4, "#e6ddb7"); // stone/sand banks
-        drawPolylines(ctx, [line], w + 2, "#174657"); // crisp 1px dark bank edge
-        drawPolylines(ctx, [line], w, "#28a9be"); // turquoise river fill
-        drawPolylines(ctx, [line], Math.max(2, w - 4), "#4ec6d3", [10, 12]); // shimmer
-      }
+    for (const { line, width, mouth } of channels) {
+      const sand = mouth
+        ? mouthGradient(ctx, mouth, "#e6ddb7", 0, 0.43, "#e6ddb700")
+        : "#e6ddb7";
+      const bank = mouth
+        ? mouthGradient(ctx, mouth, "#174657", 0, 0.43, "#17465700")
+        : "#174657";
+      const water = mouth
+        ? mouthGradient(ctx, mouth, "#28a9be", 0.55, 1, "#28a9be00")
+        : "#28a9be";
+      const shimmer = mouth
+        ? mouthGradient(ctx, mouth, "#4ec6d3", 0, 0.6, "#4ec6d300")
+        : "#4ec6d3";
+      drawPolylines(ctx, [line], width + 4, sand);
+      drawPolylines(ctx, [line], width + 2, bank);
+      drawPolylines(ctx, [line], width, water);
+      drawPolylines(ctx, [line], Math.max(2, width - 4), shimmer, [10, 12]);
     }
   }
 
@@ -509,7 +593,8 @@
         [cxCastle - 20, cyCastle + 16],
       ],
     ];
-    paintWaterChannels(ctx, castleMoat, ov.vectors.streams, false);
+    const channels = waterChannels(ov.vectors.streams, false);
+    paintWaterChannels(ctx, castleMoat, channels, false);
 
     // Pass 3: Roads & Railways (drawn cleanly over rivers for natural bridges, zero ■ squares)
     paintRoads(
@@ -541,7 +626,10 @@
     // Pass 4: Build clearance mask so foliage/houses respect rivers, rails, highways & landmarks
     const mask = createClearMask(W, H);
     mask.blockPolys(castleMoat);
-    mask.blockPolylines(ov.vectors.streams, 14);
+    mask.blockPolylines(
+      channels.map(({ line }) => line),
+      14,
+    );
     mask.blockPolylines(ov.vectors.jrLines, 11);
     mask.blockPolylines(ov.vectors.majorRoads, 10);
     // Reserve landmark plazas
@@ -847,12 +935,8 @@
     ctx.restore();
 
     // Pass 2: Yahata River & Tributaries from real OSM vectors
-    paintWaterChannels(
-      ctx,
-      loc.vectors.waterPolys,
-      loc.vectors.waterLines,
-      true,
-    );
+    const channels = waterChannels(loc.vectors.waterLines, true);
+    paintWaterChannels(ctx, loc.vectors.waterPolys, channels, true);
 
     // Pass 3: Real OSM Road Network, JR Sanyo Line & Hiroden Miyajima Line (zero ■ bridge squares)
     paintRoads(
@@ -871,8 +955,9 @@
     // Pass 4: Build clearance mask
     const mask = createClearMask(W, H);
     mask.blockPolys(loc.vectors.waterPolys);
-    const streamPts = loc.vectors.waterLines.map((w) => w.pts);
-    mask.blockPolylines(streamPts, 22);
+    for (const { line, width } of channels) {
+      mask.blockPolylines([line], Math.max(22, width + 8));
+    }
     mask.blockPolylines(loc.vectors.majorRoads, 14);
     mask.blockPolylines(loc.vectors.secondaryRoads, 11);
     mask.blockPolylines(loc.vectors.jrLines, 12);
@@ -1020,6 +1105,7 @@
     }
   }
 
+  ns.renderTerrain = { overview: renderOverview, local: renderLocal };
   ns.renderMaps = function renderMaps({ includeBoats = true } = {}) {
     renderOverview(includeBoats);
     renderLocal(includeBoats);

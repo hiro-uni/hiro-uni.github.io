@@ -63,7 +63,20 @@
   </div>
 </section>
 
-<script src="../scripts/ggj27-access-map.js"></script>
+<script>
+  const surface = document.querySelector("#access .map-surface");
+  if (surface) {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        void import("../scripts/ggj27-access-map.js");
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(surface);
+  }
+</script>
 
 <style>
   .section.access-map {

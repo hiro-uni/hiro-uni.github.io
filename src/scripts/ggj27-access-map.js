@@ -19,7 +19,7 @@ const routeLayers = {
   overview: overviewScene.querySelector(".route-layer"),
   local: localScene.querySelector(".route-layer"),
 };
-const { geo, sprites, renderMaps } = window.GGJAccessMap;
+const { geo, sprites, renderTerrain } = window.GGJAccessMap;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 const places = {
@@ -115,6 +115,7 @@ const busCenterPoint = [
 ];
 const routePlans = createRoutePlans(geo, busCenterPoint);
 
+const preparedTerrains = new Set();
 let currentView = "overview";
 let selectedSpot;
 let transitionTimer;
@@ -274,10 +275,17 @@ function createMarker({ spot, label, position = "above", next }) {
 }
 
 function showView(view) {
+  const terrain = views[view].terrain;
+  const previousTerrain = views[currentView].terrain;
+  if (!preparedTerrains.has(terrain)) {
+    renderTerrain[terrain](false);
+    preparedTerrains.add(terrain);
+  }
   const changed = view !== currentView;
   const animate = changed && !reducedMotion.matches;
   clearTimeout(transitionTimer);
   map.toggleAttribute("data-animating", animate);
+  setSeaTerrain(terrain, animate && previousTerrain !== terrain);
   currentView = view;
   map.dataset.view = view;
   back.hidden = view === "overview";
@@ -293,10 +301,10 @@ function showView(view) {
       easing: "ease-out",
       fill: "backwards",
     });
-    transitionTimer = window.setTimeout(
-      () => map.removeAttribute("data-animating"),
-      640,
-    );
+    transitionTimer = window.setTimeout(() => {
+      map.removeAttribute("data-animating");
+      setSeaTerrain(terrain, false);
+    }, 640);
   }
 }
 
@@ -335,10 +343,7 @@ map.addEventListener("click", (event) => {
   if (nearby) showView(nearby.next);
 });
 
-renderMaps({ includeBoats: false });
-showView("overview");
-new ResizeObserver(positionMap).observe(map);
-animateSea(
+const setSeaTerrain = animateSea(
   map,
   {
     overview: overviewScene.querySelector(".sea-layer"),
@@ -346,3 +351,5 @@ animateSea(
   },
   reducedMotion,
 );
+showView("overview");
+new ResizeObserver(positionMap).observe(map);

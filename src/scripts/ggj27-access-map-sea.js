@@ -179,14 +179,16 @@ function createSeaLayer(canvas, area) {
 }
 
 export function animateSea(map, canvases, reducedMotion) {
-  const drawOverview = createSeaLayer(canvases.overview, "overview");
-  const drawLocal = createSeaLayer(canvases.local, "local");
+  const layers = new Map();
+  let terrain = "overview";
+  let crossfading = false;
   let visible = false;
   let timer;
 
   function draw(time) {
-    drawOverview(time);
-    drawLocal(time);
+    for (const [area, paint] of layers) {
+      if (area === terrain || crossfading) paint(time);
+    }
   }
 
   function syncPlayback() {
@@ -194,15 +196,23 @@ export function animateSea(map, canvases, reducedMotion) {
     if (reducedMotion.matches) {
       draw(0);
     } else if (visible && !document.hidden) {
+      draw(performance.now() / 1000);
       timer = window.setInterval(() => draw(performance.now() / 1000), 80);
     }
   }
 
-  draw(0);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     syncPlayback();
   }).observe(map);
   reducedMotion.addEventListener("change", syncPlayback);
   document.addEventListener("visibilitychange", syncPlayback);
+
+  return (area, transitioning) => {
+    terrain = area;
+    crossfading = transitioning;
+    if (!layers.has(area))
+      layers.set(area, createSeaLayer(canvases[area], area));
+    draw(reducedMotion.matches ? 0 : performance.now() / 1000);
+  };
 }
