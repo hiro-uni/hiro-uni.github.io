@@ -2,67 +2,70 @@
 (() => {
   const ns = (window.GGJAccessMap = window.GGJAccessMap || {});
 
-  // Cohesive 16-bit SNES RPG palette inspired by classic coastal/mountain world maps
+  const { ink, shadow, sea, green, earth, slate, brick, rose, gold } =
+    ns.palette;
+
+  // Sprite matrices reuse the terrain ramps for foliage, wood, and masonry.
   const PAL = {
     ".": null,
     // Outlines & deep shadows
-    k: "#14262e", // deep dark slate-teal outline
-    n: "#1d3540", // secondary dark outline
-    s: "#263847", // building dark outline
-    I: "#34315d", // Global Game Jam badge background
+    k: ink,
+    n: shadow,
+    s: shadow,
+    I: ink, // Global Game Jam badge background
 
     // Greens (foliage, pine, deciduous, highlights)
-    d: "#224437", // darkest pine shadow
-    p: "#31583f", // pine body
-    g: "#456b49", // mid forest green
-    l: "#658456", // sunlit grass/canopy
-    y: "#8ea268", // bright leaf highlight
-    m: "#7b8f60", // muted meadow green
-    E: "#7a802e", // Hiroden bus olive
-    A: "#545b24", // Hiroden bus olive shadow
+    d: green[0],
+    p: green[1],
+    g: green[2],
+    l: green[3],
+    y: green[5],
+    m: green[4],
+    E: green[4], // Hiroden bus olive
+    A: green[2],
 
     // Sakura & blossoms
-    P: "#d2a0a8", // mid sakura pink
-    L: "#ebc6c7", // sakura highlight
-    D: "#a76679", // sakura shadow
+    P: rose[1],
+    L: rose[2],
+    D: rose[0],
 
     // Wood & earth & rocks
-    t: "#593b25", // trunk dark
-    b: "#7c5432", // trunk/wood mid
-    e: "#a67c52", // light wood/path
-    R: "#4e4942", // rock dark
-    r: "#7f7768", // rock mid
-    C: "#b4aa93", // rock light
-    S: "#cebda0", // sand / stone pavement
+    t: earth[0],
+    b: earth[1],
+    e: earth[2],
+    R: earth[0],
+    r: earth[1],
+    C: earth[3],
+    S: earth[4],
 
     // Architecture walls & roofs
-    w: "#e7d8b8", // warm cream stucco
-    W: "#c8b796", // shaded cream wall
-    X: "#eee9db", // warm white facade (Nexus21 wings)
-    Z: "#c4c5bc", // gray-white shaded wing (Nexus21 side)
-    z: "#96a3b0", // deep precast shadow
-    G: "#aab4bd", // concrete gray
-    H: "#74818e", // shaded concrete
-    c: "#618ba9", // blue window glass
-    Q: "#94b7b1", // teal curtain-wall glass highlight (Nexus21)
-    q: "#8aa5a9", // foam/wake
-    J: "#577e7c", // teal curtain-wall mid glass (Nexus21)
-    j: "#2e6168", // mint-teal curtain-wall mullion/shadow (Nexus21)
-    B: "#3e6596", // blue glass/roof
-    N: "#283f66", // deep navy roof/trim
-    T: "#a75b46", // terracotta roof/annex
-    h: "#9e442c", // dark terracotta shadow (Nexus21 circular wing)
-    O: "#e67c4f", // bright orange/terracotta highlight
-    M: "#547653", // moss green roof
-    V: "#d94a38", // vermilion (torii/shrine/red wing)
-    v: "#962921", // dark vermilion
-    Y: "#ffd447", // gold/yellow accent
-    F: "#ffed00", // venue ripple
-    u: "#f0a629", // amber/gold shadow
+    w: earth[5], // cream stucco
+    W: earth[4],
+    X: earth[6], // pale Nexus21 facade
+    Z: slate[2],
+    z: slate[1],
+    G: slate[2],
+    H: slate[0],
+    c: sea[3], // window glass
+    Q: sea[4], // Nexus21 curtain wall
+    q: sea[3], // foam/wake
+    J: sea[2],
+    j: sea[0],
+    B: sea[1], // blue roof
+    N: shadow,
+    T: brick[1], // terracotta roof/annex
+    h: brick[0],
+    O: brick[2],
+    M: green[2], // moss green roof
+    V: brick[2], // torii and shrine
+    v: brick[0],
+    Y: gold[1],
+    F: gold[2], // venue ripple
+    u: gold[0],
 
     // Water & boat & steam
-    a: "#42667d", // blue river water
-    f: "#ffffff", // crisp white
+    a: sea[2],
+    f: earth[6],
   };
 
   function makeCanvas(w, h) {
@@ -952,7 +955,7 @@
     "sakuraLarge",
     "sakuraSmall",
   ]);
-  const FOLIAGE_PAL = { k: "#1c352d" };
+  const FOLIAGE_PAL = { k: green[0] };
 
   const cache = {};
   function getSprite(name) {
@@ -968,13 +971,13 @@
   }
 
   const MAP_LINK_PAL = {
-    r: "#f74643",
-    o: "#fb852b",
-    y: "#edca29",
-    p: "#a761c6",
-    b: "#407df4",
-    c: "#0ca4bc",
-    g: "#17b45e",
+    r: brick[1],
+    o: brick[2],
+    y: gold[1],
+    p: rose[0],
+    b: sea[1],
+    c: sea[3],
+    g: green[3],
   };
   const iconCache = {};
   function getIconDataUrl(name, pixelScale = 2) {

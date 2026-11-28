@@ -12,7 +12,8 @@
     ns.renderMaps();
   }
 
-  const { geo, sprites } = ns;
+  const { geo, sprites, palette } = ns;
+  const { ink, sea, green, brick, gold } = palette;
   const W = geo.width;
   const H = geo.height;
 
@@ -236,10 +237,10 @@
     return Math.min(0, Math.max(1 - scale, 0.5 - centerNorm * scale));
   }
 
-  function drawStyledPath(pts, outerColor, innerColor, dash) {
+  function drawStyledPath(pts, innerColor, dash) {
     if (!pts || pts.length < 2) return;
     routeCtx.save();
-    routeCtx.lineCap = "round";
+    routeCtx.lineCap = "square";
     routeCtx.lineJoin = "round";
     routeCtx.setLineDash(dash || [8, 8]);
     routeCtx.beginPath();
@@ -247,7 +248,7 @@
     for (let i = 1; i < pts.length; i++) {
       routeCtx.lineTo(pts[i][0], pts[i][1]);
     }
-    routeCtx.strokeStyle = outerColor;
+    routeCtx.strokeStyle = ink;
     routeCtx.lineWidth = 7;
     routeCtx.stroke();
     routeCtx.strokeStyle = innerColor;
@@ -264,41 +265,31 @@
     const legendItems = [];
 
     if (view === "trip") {
-      drawStyledPath(
-        geo.overview.routes.jrMiyajima,
-        "#10265b",
-        "#59b5ff",
-        [7, 7],
-      );
-      drawStyledPath(
-        geo.overview.routes.ferryMiyajima,
-        "#10265b",
-        "#ffd447",
-        [8, 6],
-      );
-      legendItems.push(["#59b5ff", "JR山陽本線（五日市→宮島口）"]);
-      legendItems.push(["#ffd447", "フェリー航路（約10分）"]);
+      drawStyledPath(geo.overview.routes.jrMiyajima, sea[4], [7, 7]);
+      drawStyledPath(geo.overview.routes.ferryMiyajima, gold[2], [8, 6]);
+      legendItems.push([sea[4], "JR山陽本線（五日市→宮島口）"]);
+      legendItems.push([gold[2], "フェリー航路（約10分）"]);
     } else if (view === "local") {
       const r = geo.local.routes;
       if (placeId === "campus" || placeId === "rakuraku") {
-        drawStyledPath(r.walkRakuraku, "#10265b", "#ffd447", [7, 6]);
-        legendItems.push(["#ffd447", "徒歩ルート（楽々園電停→大学 約15分）"]);
+        drawStyledPath(r.walkRakuraku, gold[2], [7, 6]);
+        legendItems.push([gold[2], "徒歩ルート（楽々園電停→大学 約15分）"]);
       }
       if (placeId === "campus" || placeId === "bus" || placeId === "jr") {
-        drawStyledPath(r.busItsukaichi, "#10265b", "#59b5ff", [10, 6]);
-        legendItems.push(["#59b5ff", "路線バス（五日市駅南口→広島工大入口）"]);
+        drawStyledPath(r.busItsukaichi, sea[4], [10, 6]);
+        legendItems.push([sea[4], "路線バス（五日市駅南口→広島工大入口）"]);
       }
       if (placeId === "jr") {
-        drawStyledPath(r.tramItsukaichi, "#10265b", "#77e07f", [6, 6]);
-        legendItems.push(["#77e07f", "広電宮島線（五日市→楽々園）"]);
+        drawStyledPath(r.tramItsukaichi, green[5], [6, 6]);
+        legendItems.push([green[5], "広電宮島線（五日市→楽々園）"]);
       }
       if (placeId === "honoyu") {
-        drawStyledPath(r.walkHonoyu, "#10265b", "#ff8d6b", [6, 5]);
-        legendItems.push(["#ff8d6b", "楽々園電停からほの湯へ（徒歩約5分）"]);
+        drawStyledPath(r.walkHonoyu, brick[2], [6, 5]);
+        legendItems.push([brick[2], "楽々園電停からほの湯へ（徒歩約5分）"]);
       }
       if (placeId === "kaikatsu") {
-        drawStyledPath(r.walkKaikatsu, "#10265b", "#ff8d6b", [6, 5]);
-        legendItems.push(["#ff8d6b", "五日市駅南口から徒歩約3分"]);
+        drawStyledPath(r.walkKaikatsu, brick[2], [6, 5]);
+        legendItems.push([brick[2], "五日市駅南口から徒歩約3分"]);
       }
     }
 

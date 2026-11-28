@@ -162,8 +162,11 @@ const english = language === "en";
   }
 
   .section.access-map {
-    --map-frame-ink: #20273a;
-    --map-frame-paper: #fffefa;
+    --map-frame-ink: #29313b;
+    --map-frame-paper: #efe5cb;
+    --map-sea: #3e5b6f;
+    --map-highlight: #e2c98a;
+    --map-hover-paper: #e2d4ad;
     --map-dot-font: "DotGothic16 Map", "Yu Gothic", sans-serif;
     color: #10265b;
     padding: 0.75rem 1rem 1.25rem;
@@ -203,8 +206,9 @@ const english = language === "en";
     isolation: isolate;
     height: clamp(310px, 37vw, 540px);
     overflow: hidden;
-    border-radius: 0.75rem;
-    background: #1b3657;
+    background: var(--map-sea);
+    box-shadow: 0 0 0 2px var(--map-frame-ink);
+    color: var(--map-frame-ink);
     --travel: 640ms cubic-bezier(0.25, 0.78, 0.3, 1);
   }
 
@@ -222,7 +226,7 @@ const english = language === "en";
     border: 2px solid var(--map-frame-ink);
     background: var(--map-frame-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
-    color: #10265b;
+    color: var(--map-frame-ink);
     font-weight: 800;
   }
 
@@ -262,7 +266,7 @@ const english = language === "en";
     padding: 0;
     overflow: hidden;
     border: 0;
-    background: #1b3657;
+    background: var(--map-sea);
     color: inherit;
     overscroll-behavior: none;
   }
@@ -289,7 +293,7 @@ const english = language === "en";
   .map-expanded .map-surface {
     height: 100%;
     aspect-ratio: auto;
-    border-radius: 0;
+    box-shadow: none;
     touch-action: none;
   }
 
@@ -337,20 +341,24 @@ const english = language === "en";
   }
 
   .route-layer :global(.route-dots) {
-    --route-dot-color: #b4def2;
+    --route-dot-color: #9aaca8;
   }
 
   .route-layer :global(.route-dots[data-mode="rail"]) {
-    --route-dot-color: #a6c9f1;
+    --route-dot-color: var(--map-highlight);
+  }
+
+  .route-layer :global(.route-dots[data-mode="bus"]) {
+    --route-dot-color: #d4afb0;
   }
 
   .route-layer :global(.route-dots[data-mode="walk"]) {
-    --route-dot-color: #d1eaf7;
+    --route-dot-color: var(--map-frame-paper);
   }
 
   .route-layer :global(.route-dot) {
     fill: var(--route-dot-color);
-    stroke: #23425f;
+    stroke: var(--map-frame-ink);
     stroke-width: 1.25px;
     vector-effect: non-scaling-stroke;
     animation: reveal-route-dot 100ms ease-out var(--route-delay) backwards;
@@ -430,9 +438,9 @@ const english = language === "en";
 
   .map-surface :global(.marker-label) {
     padding: 1px 4px;
-    border: 1px solid #10265b;
-    border-radius: 4px;
-    background: #f4ead4;
+    border: 1px solid var(--map-frame-ink);
+    background: var(--map-frame-paper);
+    box-shadow: 1px 1px 0 var(--map-frame-ink);
     font-family: inherit;
     font-size: clamp(0.6rem, 1.25vw, 0.875rem);
     font-weight: 800;
@@ -441,27 +449,60 @@ const english = language === "en";
   }
 
   .map-surface :global(.marker-pin) {
+    --pin-shape: polygon(
+      18% 0,
+      82% 0,
+      82% 8%,
+      94% 8%,
+      94% 18%,
+      100% 18%,
+      100% 60%,
+      88% 60%,
+      88% 71%,
+      73% 71%,
+      73% 82%,
+      62% 82%,
+      62% 92%,
+      55% 92%,
+      55% 100%,
+      45% 100%,
+      45% 92%,
+      38% 92%,
+      38% 82%,
+      27% 82%,
+      27% 71%,
+      12% 71%,
+      12% 60%,
+      0 60%,
+      0 18%,
+      6% 18%,
+      6% 8%,
+      18% 8%
+    );
     position: relative;
     width: var(--pin-size);
     height: var(--pin-height);
     flex-shrink: 0;
   }
 
-  .map-surface :global(.marker-pin::before) {
+  .map-surface :global(.marker-pin::before),
+  .map-surface :global(.marker-pin::after) {
     content: "";
     position: absolute;
-    inset: 0 0 auto;
-    box-sizing: border-box;
-    height: var(--pin-size);
-    border: 1.5px solid #10265b;
-    border-radius: 50% 50% 0 50%;
-    background: #f4ead4;
-    transform: rotate(45deg);
+    inset: 0;
+    clip-path: var(--pin-shape);
+    background: var(--map-frame-ink);
+  }
+
+  .map-surface :global(.marker-pin::after) {
+    inset: 1.5px 1.5px 3px;
+    background: var(--map-frame-paper);
   }
 
   .map-surface :global(.marker-pin img) {
     position: absolute;
-    top: calc(var(--pin-size) / 2);
+    z-index: 1;
+    top: 37%;
     left: 50%;
     width: 88%;
     transform: translate(-50%, -50%);
@@ -479,11 +520,14 @@ const english = language === "en";
     height: var(--pin-size);
   }
 
-  .map-surface :global([data-position="southwest"] .marker-pin::before) {
+  .map-surface :global([data-position="southwest"] .marker-pin::before),
+  .map-surface :global([data-position="southwest"] .marker-pin::after) {
     transform: rotate(90deg);
   }
 
   .map-surface :global([data-position="southwest"] .marker-pin img) {
+    top: 50%;
+    left: 60%;
     transform: translate(-50%, -50%) scaleX(-1);
   }
 
@@ -520,7 +564,7 @@ const english = language === "en";
     inset: 0;
     background: var(--ripple-image) center / contain no-repeat;
     image-rendering: pixelated;
-    animation: venue-ripple 2.8s ease-out infinite;
+    animation: venue-ripple 2.8s steps(7, end) infinite;
   }
 
   .map-surface :global(.venue-ripple::after) {
@@ -529,11 +573,11 @@ const english = language === "en";
 
   @keyframes venue-ripple {
     0% {
-      opacity: 1;
+      opacity: 0.85;
       scale: 0.28;
     }
     55% {
-      opacity: 0.9;
+      opacity: 0.65;
       scale: 0.76;
     }
     100% {
@@ -554,14 +598,15 @@ const english = language === "en";
   }
 
   .map-surface :global(.map-marker[aria-pressed="true"] .marker-label),
+  .map-surface :global(.map-marker:focus-visible .marker-label),
   .map-surface :global(.map-marker:hover .marker-label) {
-    background: #ffd447;
+    background: var(--map-highlight);
   }
 
   .map-compass,
   .map-credit {
-    color: #fff;
-    background: #10265b;
+    color: var(--map-frame-paper);
+    background: var(--map-frame-ink);
   }
 
   .map-footer {
@@ -591,7 +636,7 @@ const english = language === "en";
     border: 2px solid var(--map-frame-ink);
     background: var(--map-frame-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
-    color: #10265b;
+    color: var(--map-frame-ink);
     font: 400 clamp(0.75rem, 1.4vw, 0.875rem) / 1.1 var(--map-dot-font);
     text-decoration: none;
     white-space: nowrap;
@@ -603,7 +648,7 @@ const english = language === "en";
   }
 
   .map-google-link:is(:hover, :focus-visible) {
-    background: #dfe4ff;
+    background: var(--map-hover-paper);
   }
 
   .map-google-link img {
@@ -615,8 +660,7 @@ const english = language === "en";
     justify-items: center;
     gap: 2px;
     padding: 4px 6px;
-    border: 2px solid #fff;
-    border-radius: 2px;
+    border: 2px solid var(--map-frame-paper);
     font: 400 12px / 1 var(--map-dot-font);
     pointer-events: none;
   }
@@ -624,7 +668,7 @@ const english = language === "en";
   .compass-needle {
     width: 18px;
     height: 18px;
-    background: linear-gradient(#ff625e 50%, #fff 50%);
+    background: linear-gradient(#bd8265 50%, var(--map-frame-paper) 50%);
     clip-path: polygon(
       44% 0,
       56% 0,
@@ -691,6 +735,14 @@ const english = language === "en";
     padding: 0;
   }
 
+  .map-surface .map-back:not([hidden]) {
+    border: 2px solid var(--map-frame-ink);
+    border-radius: 0;
+    background: var(--map-frame-paper);
+    box-shadow: 2px 2px 0 var(--map-frame-ink);
+    color: var(--map-frame-ink);
+  }
+
   @media (max-width: 360px) {
     .map-surface :global(.map-marker[data-spot="ujina"]) {
       margin-top: 24px;
@@ -717,7 +769,6 @@ const english = language === "en";
   .map-credit {
     order: -1;
     padding: 2px 5px;
-    border-radius: 4px;
     font: 400 clamp(0.625rem, 1.1vw, 0.75rem) / 1.2 var(--map-dot-font);
   }
 
@@ -769,7 +820,8 @@ const english = language === "en";
     z-index: 2;
     width: min(20rem, 39%);
     isolation: isolate;
-    filter: drop-shadow(3px 4px 0 #17264180);
+    color: var(--map-frame-ink);
+    filter: drop-shadow(3px 4px 0 #29313b80);
   }
 
   .spot-panel::before,
@@ -847,7 +899,7 @@ const english = language === "en";
 
   .spot-copy {
     margin: 0.625rem 0 0;
-    color: #465b7a;
+    color: #414b50;
     font-size: 0.9rem;
     line-height: 1.65;
   }
@@ -855,14 +907,14 @@ const english = language === "en";
   .spot-link:not([hidden]) {
     display: inline-block;
     margin-top: 0.625rem;
-    color: #164987;
+    color: var(--map-sea);
     font-size: 0.875rem;
     text-decoration: underline;
   }
 
   .spot-routes {
     margin-top: 0.75rem;
-    color: #465b7a;
+    color: #414b50;
   }
 
   .route-times {
@@ -877,17 +929,20 @@ const english = language === "en";
 
   .route-times :global(li) {
     padding-left: 0.5rem;
-    border-left: 3px solid #007454;
+    border-left: 3px solid #af8c50;
   }
 
-  .route-times :global(li[data-mode="bus"]),
+  .route-times :global(li[data-mode="bus"]) {
+    border-color: #916875;
+  }
+
   .route-times :global(li[data-mode="ferry"]) {
-    border-color: #1775ce;
+    border-color: var(--map-sea);
   }
 
   .route-times :global(strong) {
     display: block;
-    color: #10265b;
+    color: var(--map-frame-ink);
   }
 
   .spot-close {
@@ -902,18 +957,18 @@ const english = language === "en";
     padding: 0;
     border: 2px solid var(--map-frame-ink);
     border-radius: 0;
-    background: #dfe4ff;
+    background: var(--map-hover-paper);
     box-shadow: 2px 2px 0 var(--map-frame-ink);
     color: inherit;
     cursor: pointer;
   }
 
   .spot-close:hover {
-    background: #cbd4fa;
+    background: var(--map-highlight);
   }
 
   .access-map button:focus-visible {
-    outline: 3px solid #1768e8;
+    outline: 3px solid var(--map-frame-ink);
     outline-offset: 2px;
   }
 </style>

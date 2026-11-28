@@ -1,16 +1,5 @@
 const decorations = {
   overview: {
-    sunlight: [
-      [388, 319],
-      [561, 295],
-      [754, 301],
-      [864, 347],
-      [320, 408],
-      [513, 383],
-      [621, 423],
-      [780, 456],
-      [432, 487],
-    ],
     boats: [
       [475, 306],
       [307, 380],
@@ -36,13 +25,6 @@ const decorations = {
     ],
   },
   local: {
-    sunlight: [
-      [701, 507],
-      [673, 535],
-      [717, 563],
-      [501, 613],
-      [633, 598],
-    ],
     boats: [
       [690, 523],
       [718, 548],
@@ -79,7 +61,8 @@ function ferryPosition(route, time) {
 }
 
 function createSeaLayer(canvas, area) {
-  const { geo, decodeDem, sprites } = window.GGJAccessMap;
+  const { geo, decodeDem, sprites, palette } = window.GGJAccessMap;
+  const { sea } = palette;
   const { width, height, gridW, gridH } = geo;
   const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = false;
@@ -89,36 +72,17 @@ function createSeaLayer(canvas, area) {
       Math.floor((y * gridH) / height) * gridW + Math.floor((x * gridW) / width)
     ] === 0;
 
-  const { boats, rafts, gulls, sunlight } = decorations[area];
+  const { boats, rafts, gulls } = decorations[area];
   const ferryRoute =
     area === "overview" ? geo.overview.routes.ferryMiyajima : null;
   const waves = [];
-  for (let y = 18; y < height - 12; y += 37) {
-    for (let x = 24 + (y % 23); x < width - 20; x += 89) {
-      if (onWater(x - 13, y - 8) && onWater(x, y) && onWater(x + 13, y + 8)) {
-        waves.push([x, y, ((x * 11 + y * 7) % 37) / 37]);
+  for (let y = 18; y < height - 12; y += 38) {
+    for (let x = 24 + (y % 24); x < width - 20; x += 88) {
+      if (onWater(x - 12, y - 8) && onWater(x, y) && onWater(x + 16, y + 8)) {
+        waves.push([x, y, (x * 11 + y * 7) % 13]);
       }
     }
   }
-
-  const glints = sunlight.flatMap(([x, y], index) =>
-    [
-      [x - 14, y - 7, 6],
-      [x, y, 12],
-      [x + 13, y + 5, 5],
-      [x - 7, y + 9, 7],
-    ]
-      .filter(
-        ([left, top, length]) =>
-          onWater(left, top) && onWater(left + length, top),
-      )
-      .map(([left, top, length], fleck) => [
-        left,
-        top,
-        length,
-        index * 1.2 + fleck * 0.95,
-      ]),
-  );
 
   function drawSprite(name, x, y, scale) {
     const sprite = sprites.getSprite(name);
@@ -135,21 +99,14 @@ function createSeaLayer(canvas, area) {
     ctx.clearRect(0, 0, width, height);
 
     for (const [x, y, offset] of waves) {
-      const phase = (time * 0.55 + offset) % 1;
-      if (phase > 0.7) continue;
-      const left = x + Math.floor(phase * 5);
-      ctx.fillStyle = "#152d4ba0";
-      ctx.fillRect(left - 4, y + 2, 12, 2);
-      ctx.fillStyle = phase < 0.36 ? "#8ca9b0bb" : "#53768a9c";
-      ctx.fillRect(left, y - 2, 6, 2);
-      ctx.fillRect(left - 3, y, 3, 2);
-      ctx.fillRect(left + 6, y, 4, 2);
-    }
-
-    for (const [x, y, length, offset] of glints) {
-      const shimmer = (1 + Math.sin(time * 2.1 + offset)) / 2;
-      ctx.fillStyle = shimmer > 0.55 ? "#a8bcbddf" : "#7392a591";
-      ctx.fillRect(x, y, Math.round(length * (0.55 + shimmer * 0.45)), 2);
+      const frame = (Math.floor(time * 3) + offset) % 4;
+      if (frame === 3) continue;
+      const left = x + frame * 2;
+      ctx.fillStyle = sea[frame === 1 ? 3 : 2];
+      ctx.fillRect(left, y - 2, 8, 2);
+      ctx.fillStyle = sea[2];
+      ctx.fillRect(left - 4, y, 4, 2);
+      ctx.fillRect(left + 8, y, 4, 2);
     }
 
     rafts.forEach(([x, y]) => drawSprite("oysterRaft", x, y, 1.35));

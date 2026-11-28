@@ -1,6 +1,6 @@
-/* Multi-pass Super Famicom (16-bit SNES) terrain, river, road, city, and landmark renderer */
 (() => {
   const ns = (window.GGJAccessMap = window.GGJAccessMap || {});
+  const { ink, shadow, sea, green, earth, slate, gold } = ns.palette;
 
   function hash2(x, y, seed = 0) {
     let h =
@@ -18,42 +18,16 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
-  // Discrete color ramps for terrain, with a narrow, pale surf line.
-  const COL = {
-    seaDeep: hexRgb("#1b3657"),
-    seaDeepShade: hexRgb("#192f50"),
-    seaDeepLight: hexRgb("#203e60"),
-    seaMid: hexRgb("#274765"),
-    seaShelf: hexRgb("#365c74"),
-    seaShallow: hexRgb("#5b7c89"),
-    seaFoam: hexRgb("#adbeb8"),
-    coastInk: hexRgb("#283d4e"),
-
-    sandLight: hexRgb("#cdb793"),
-    sandDark: hexRgb("#ac9671"),
-    harborLight: hexRgb("#c7baa1"),
-    harborDark: hexRgb("#b6aa94"),
-    urbanBase: hexRgb("#aba680"),
-    urbanDense: hexRgb("#bcb091"),
-    urbanShade: hexRgb("#a19d73"),
-
-    green0: hexRgb("#7c9255"),
-    green1: hexRgb("#647e48"),
-    green2: hexRgb("#4e6e45"),
-    green3: hexRgb("#3d5d3b"),
-    green4: hexRgb("#304d35"),
-    crease: hexRgb("#253f30"),
-
-    cliffLight: hexRgb("#b3a086"),
-    cliffMid: hexRgb("#87735e"),
-    cliffDark: hexRgb("#534639"),
-  };
+  const seaRgb = sea.map(hexRgb);
+  const greenRgb = green.map(hexRgb);
+  const earthRgb = earth.map(hexRgb);
+  const coastInk = hexRgb(shadow);
 
   const RIVER = {
-    water: "#42667d",
-    shimmer: "#6b8c96",
-    sand: "#c3b495",
-    bank: "#283d4e",
+    water: sea[2],
+    shimmer: sea[3],
+    sand: earth[4],
+    bank: shadow,
   };
 
   function setPx(data, w, x, y, rgb) {
@@ -144,8 +118,7 @@
   }
 
   function renderPixelTerrain(canvas, dem, gw, gh, mode) {
-    // Render terrain at half resolution (480x320, 2px crisp pixel blocks) so
-    // coastline outlines, hillshade, rocky cliffs, and dithering look authentically 16-bit!
+    // Draw terrain on a 480 × 320 grid and upscale with nearest-neighbor sampling.
     const tw = 480;
     const th = 320;
     const off = document.createElement("canvas");
@@ -169,7 +142,7 @@
       return landDist[y * gw + x];
     }
 
-    // Elevation hillshade using wider stencil so 240x160 grid gradients form bold SNES mountain ridges!
+    // Sample adjacent elevations to choose a discrete ridge or valley tone.
     function smoothElev(fx, fy) {
       const x0 = Math.max(0, Math.min(gw - 2, Math.floor(fx)));
       const y0 = Math.max(0, Math.min(gh - 2, Math.floor(fy)));
@@ -198,7 +171,6 @@
         if (elev === 0) {
           // Sea & shallow bathymetry bands
           const d = sampleLandDist(fx, fy);
-          const n = hash2(x, y, 7);
           const touchesLand =
             sampleDem(fx - 0.5, fy) > 0 ||
             sampleDem(fx + 0.5, fy) > 0 ||
@@ -206,21 +178,17 @@
             sampleDem(fx, fy + 0.5) > 0;
           let rgb;
           if (touchesLand) {
-            rgb = COL.coastInk;
-          } else if (d <= 1 && n < 0.72) {
-            rgb = COL.seaFoam;
-          } else if (d <= 2 || (d === 3 && dither < 2)) {
-            rgb = COL.seaShallow;
-          } else if (d <= 4 || (d === 5 && dither < 2)) {
-            rgb = COL.seaShelf;
-          } else if (d <= 7 || (d === 8 && dither < 2)) {
-            rgb = COL.seaMid;
-          } else if (n < 0.13) {
-            rgb = COL.seaDeepShade;
-          } else if (n > 0.85) {
-            rgb = COL.seaDeepLight;
+            rgb = coastInk;
+          } else if (d === 1 && dither === 0) {
+            rgb = seaRgb[4];
+          } else if (d <= 2) {
+            rgb = seaRgb[3];
+          } else if (d <= 4) {
+            rgb = seaRgb[2];
+          } else if (d <= 6 || (d === 7 && dither === 0)) {
+            rgb = seaRgb[1];
           } else {
-            rgb = COL.seaDeep;
+            rgb = seaRgb[0];
           }
           setPx(data, tw, x, y, rgb);
           continue;
@@ -238,7 +206,7 @@
           sampleDem(fx, fy - 1.6) === 0 ||
           sampleDem(fx, fy + 1.6) === 0;
 
-        // Elevation gradient for NW sunlit SNES hillshade (stronger 2-cell stencil)
+        // Keep shaded slopes in the same olive ramp as the flatter ground.
         const stepG = mode === "overview" ? 1.4 : 1.8;
         const eL = smoothElev(fx - stepG, fy);
         const eR = smoothElev(fx + stepG, fy);
@@ -247,7 +215,7 @@
         const gx = eR - eL;
         const gy = eD - eU;
         const slope = Math.hypot(gx, gy);
-        const shade = (-gx * 0.75 - gy * 0.66) * 0.55;
+        const shade = -gx * 0.31 - gy * 0.26;
 
         // Flat urban / coastal reclaimed ground
         const flatLimit = mode === "overview" ? 5.2 : 4.2;
@@ -260,11 +228,7 @@
               tw,
               x,
               y,
-              isReclaimedHarbor
-                ? COL.harborDark
-                : dither < 2
-                  ? COL.sandLight
-                  : COL.sandDark,
+              isReclaimedHarbor || dither === 0 ? earthRgb[3] : earthRgb[4],
             );
           } else if (nearSea2 && elev < 3.4) {
             setPx(
@@ -272,16 +236,16 @@
               tw,
               x,
               y,
-              isReclaimedHarbor ? COL.harborLight : COL.sandDark,
+              isReclaimedHarbor ? earthRgb[4] : earthRgb[3],
             );
           } else {
             const isDowntown =
               mode === "overview" && x > 315 && x < 465 && y < 165;
             const base = isDowntown
-              ? COL.urbanDense
+              ? earthRgb[4]
               : dither === 0
-                ? COL.urbanShade
-                : COL.urbanBase;
+                ? greenRgb[5]
+                : earthRgb[3];
             setPx(data, tw, x, y, base);
           }
           continue;
@@ -289,34 +253,23 @@
 
         // Steep rocky cliffs on islands/headlands
         if (slope > (mode === "overview" ? 15.0 : 12.0) && elev > 5) {
-          const rockNoise = hash2(x >> 1, y >> 1, 13);
-          if (shade > 0.8) {
-            setPx(data, tw, x, y, COL.cliffLight);
-          } else if (shade > -1.2 || rockNoise > 0.55) {
-            setPx(data, tw, x, y, COL.cliffMid);
-          } else {
-            setPx(data, tw, x, y, COL.cliffDark);
-          }
+          const rock = shade > 1 ? 2 : shade < -2 ? 0 : 1;
+          setPx(data, tw, x, y, earthRgb[rock]);
           continue;
         }
 
-        // Five hillside tones with Bayer dithering along the elevation bands.
-        const score = elev * 0.065 + shade * 0.88;
+        // Dither only the edges of the elevation bands.
+        const score = elev * 0.06 + shade;
+        const edge = dither === 0 ? 0.28 : 0;
         let rgb;
-        if (score > 2.2 || (score > 1.7 && dither < 2)) {
-          rgb = COL.green0;
-        } else if (score > 1.0 || (score > 0.55 && dither < 2)) {
-          rgb = COL.green1;
-        } else if (score > -0.25 || (score > -0.65 && dither < 2)) {
-          rgb = COL.green2;
-        } else if (score > -1.6 || (score > -2.0 && dither < 2)) {
-          rgb = COL.green3;
+        if (score + edge > 2.45) {
+          rgb = greenRgb[4];
+        } else if (score + edge > 0.95) {
+          rgb = greenRgb[3];
+        } else if (score + edge > -0.35) {
+          rgb = greenRgb[2];
         } else {
-          rgb = COL.green4;
-        }
-
-        if (shade < -3.0 && dither === 0) {
-          rgb = COL.crease;
+          rgb = greenRgb[1];
         }
         setPx(data, tw, x, y, rgb);
       }
@@ -324,23 +277,20 @@
 
     octx.putImageData(img, 0, 0);
 
-    // Draw clustered SNES water shimmer ripples directly onto the 480x320 pixel grid
-    for (let by = 4; by < th - 4; by += 6) {
-      for (let bx = 6; bx < tw - 14; bx += 14) {
-        const n = hash2(bx, by, 21);
-        if (n > 0.11) continue;
-        const fx = ((bx + 0.5) * gw) / tw - 0.5;
-        const fy = ((by + 0.5) * gh) / th - 0.5;
-        if (sampleDem(fx, fy) !== 0 || sampleLandDist(fx, fy) < 3) continue;
-        const rx = bx + Math.floor(hash2(bx, by, 22) * 8);
-        const ry = by + Math.floor(hash2(bx, by, 23) * 3);
-        const len = 3 + Math.floor(hash2(bx, by, 24) * 5);
-        octx.fillStyle = n < 0.07 ? "#7896a0" : "#50758a";
-        octx.fillRect(rx, ry, len, 1);
-        if (n < 0.055) {
-          octx.fillStyle = "#365c74";
-          octx.fillRect(rx + 2, ry + 2, Math.max(2, len - 2), 1);
-        }
+    // Repeat a small wave tile across open water, staggered on alternating rows.
+    for (let y = 8; y < th - 3; y += 12) {
+      for (let x = 8 + (y % 24); x < tw - 10; x += 26) {
+        const left = ((x + 0.5) * gw) / tw - 0.5;
+        const right = left + (9 * gw) / tw;
+        const fy = ((y + 0.5) * gh) / th - 0.5;
+        if (sampleLandDist(left, fy) < 7 || sampleLandDist(right, fy + 1) < 7)
+          continue;
+        octx.fillStyle = sea[2];
+        octx.fillRect(x + 2, y, 4, 1);
+        octx.fillStyle = sea[1];
+        octx.fillRect(x, y + 1, 2, 1);
+        octx.fillRect(x + 6, y + 1, 3, 1);
+        octx.fillRect(x + 3, y + 3, 4, 1);
       }
     }
 
@@ -428,7 +378,7 @@
   }
 
   // Follow the stream order in geo-data.js. The last two points in each
-  // extension mark the shoreline and the end of the blend into the bay.
+  // extension mark the shoreline and the end of the channel in the bay.
   const overviewMouths = [
     [
       [607, 225],
@@ -503,7 +453,7 @@
     });
   }
 
-  function mouthGradient(ctx, mouth, color, opaqueUntil, fadeUntil) {
+  function riverMouthPaint(ctx, mouth, color, bands) {
     const [[x, y], [endX, endY]] = mouth.slice(-2);
     const gradient = ctx.createLinearGradient(
       x - (endX - x) * 0.5,
@@ -511,8 +461,13 @@
       endX,
       endY,
     );
-    gradient.addColorStop(opaqueUntil, color);
-    gradient.addColorStop(fadeUntil, `${color}00`);
+    // Duplicate each stop so the river ends in solid bands of coastal water.
+    gradient.addColorStop(0, color);
+    for (const [offset, nextColor] of bands) {
+      gradient.addColorStop(offset, color);
+      gradient.addColorStop(offset, nextColor);
+      color = nextColor;
+    }
     return gradient;
   }
 
@@ -552,16 +507,19 @@
     // 2. River streams (Ota 6 channels, Yahata River, western valley creeks)
     for (const { line, width, mouth } of channels) {
       const sand = mouth
-        ? mouthGradient(ctx, mouth, RIVER.sand, 0, 0.43)
+        ? riverMouthPaint(ctx, mouth, RIVER.sand, [[0.31, "transparent"]])
         : RIVER.sand;
       const bank = mouth
-        ? mouthGradient(ctx, mouth, RIVER.bank, 0, 0.43)
+        ? riverMouthPaint(ctx, mouth, RIVER.bank, [[0.31, "transparent"]])
         : RIVER.bank;
       const water = mouth
-        ? mouthGradient(ctx, mouth, RIVER.water, 0.55, 1)
+        ? riverMouthPaint(ctx, mouth, RIVER.water, [
+            [0.62, sea[1]],
+            [0.8, "transparent"],
+          ])
         : RIVER.water;
       const shimmer = mouth
-        ? mouthGradient(ctx, mouth, RIVER.shimmer, 0, 0.6)
+        ? riverMouthPaint(ctx, mouth, RIVER.shimmer, [[0.37, "transparent"]])
         : RIVER.shimmer;
       drawPolylines(ctx, [line], width + 4, sand);
       drawPolylines(ctx, [line], width + 2, bank);
@@ -572,18 +530,18 @@
 
   function paintRoads(ctx, major, secondary, minor, isLocal) {
     if (isLocal && minor && minor.length) {
-      drawPolylines(ctx, minor, 5, "#94866f");
-      drawPolylines(ctx, minor, 3, "#d3c5a8");
+      drawPolylines(ctx, minor, 5, earth[2]);
+      drawPolylines(ctx, minor, 3, earth[4]);
     }
     if (secondary && secondary.length) {
-      drawPolylines(ctx, secondary, isLocal ? 9 : 4.5, "#736e60");
-      drawPolylines(ctx, secondary, isLocal ? 6.5 : 2.5, "#ded0b2");
+      drawPolylines(ctx, secondary, isLocal ? 9 : 4.5, earth[1]);
+      drawPolylines(ctx, secondary, isLocal ? 6.5 : 2.5, earth[5]);
     }
     if (major && major.length) {
-      drawPolylines(ctx, major, isLocal ? 12 : 6, "#59594f");
-      drawPolylines(ctx, major, isLocal ? 9 : 4, "#dcc494");
+      drawPolylines(ctx, major, isLocal ? 12 : 6, shadow);
+      drawPolylines(ctx, major, isLocal ? 9 : 4, earth[5]);
       if (isLocal) {
-        drawPolylines(ctx, major, 1.5, "#b2915a", [6, 6]);
+        drawPolylines(ctx, major, 1.5, gold[0], [6, 6]);
       }
     }
   }
@@ -616,7 +574,7 @@
   ];
 
   function paintPeacePark(ctx) {
-    fillPolys(ctx, [peacePark], "#81955e", "#4d694c", 2);
+    fillPolys(ctx, [peacePark], green[4], green[2], 2);
     drawPolylines(
       ctx,
       [
@@ -631,15 +589,15 @@
         ],
       ],
       2,
-      "#e3d5b1",
+      earth[5],
     );
-    ctx.fillStyle = "#aab8a2";
+    ctx.fillStyle = slate[2];
     ctx.fillRect(745, 95, 4, 9);
-    ctx.fillStyle = "#527887";
+    ctx.fillStyle = sea[2];
     ctx.fillRect(746, 96, 2, 6);
-    ctx.fillStyle = "#665b47";
+    ctx.fillStyle = earth[1];
     ctx.fillRect(745, 104, 4, 2);
-    ctx.fillStyle = "#eee2c6";
+    ctx.fillStyle = earth[6];
     ctx.fillRect(746, 104, 2, 1);
   }
 
@@ -690,7 +648,7 @@
       null,
       false,
     );
-    paintRailTrack(ctx, ov.vectors.jrLines, "#243444", "#ede5cb", "#6b7988");
+    paintRailTrack(ctx, ov.vectors.jrLines, ink, earth[6], slate[0]);
 
     // Mt. Misen hiking trail on Miyajima
     const [mx, my] = spots.miyajima.overview;
@@ -705,7 +663,7 @@
         ],
       ],
       3,
-      "#e8d29c",
+      gold[2],
       [3, 3],
     );
 
@@ -767,8 +725,8 @@
       return { dx, dy, slope: Math.hypot(dx, dy) };
     }
 
-    // Dense trees & hills + town houses across land
-    const step = 8;
+    // Leave clearings between the forest tiles so the ridges read at overview scale.
+    const step = 10;
     for (let gy = 8; gy < H - 4; gy += step) {
       for (let gx = 6; gx < W - 6; gx += step) {
         const jx = gx + (hash2(gx, gy, 1) - 0.5) * 6;
@@ -792,8 +750,9 @@
         const r2 = hash2(gx, gy, 4);
         const { dx, dy, slope } = gradAtCanvas(jx, jy);
 
-        // Mountain & forest canopies: lush continuous SNES rolling canopies
+        // Mountain and forest tiles
         if (elev >= 5.5 || (elev >= 3.5 && slope >= 2)) {
+          if (r < 0.38 && hash2(gx >> 5, gy >> 5, 17) < 0.45) continue;
           if (slope > 15 && r < 0.45) {
             pushSprite("cliffRock", jx, jy, 1.05);
             continue;
@@ -826,7 +785,8 @@
         }
 
         // Keep urban grid spaced cleanly so streets stay visible
-        if ((gx % 16 !== 6 && gy % 16 !== 8) || r > 0.78) continue;
+        if ((gx % (step * 2) !== 6 && gy % (step * 2) !== 8) || r > 0.78)
+          continue;
 
         // Flat urban & coastal plains
         const isDelta = jx > 610 && jy < 350; // Downtown Hiroshima 6-river delta
@@ -1006,20 +966,20 @@
     const [camX, camY] = spots.campus.local;
     const [gateX, gateY] = spots.maingate.local;
     ctx.save();
-    ctx.fillStyle = "#a2ae80";
-    ctx.strokeStyle = "#74845e";
+    ctx.fillStyle = green[5];
+    ctx.strokeStyle = green[3];
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.roundRect(camX - 52, camY - 68, 175, 118, 10);
     ctx.fill();
     ctx.stroke();
     // Campus sports ground north-west of New Bldg 4
-    ctx.fillStyle = "#c3a57d";
+    ctx.fillStyle = earth[3];
     ctx.fillRect(Math.round(camX - 42), Math.round(camY - 58), 58, 42);
-    ctx.strokeStyle = "#dfc49e";
+    ctx.strokeStyle = earth[5];
     ctx.strokeRect(Math.round(camX - 40), Math.round(camY - 56), 54, 38);
     // Campus pedestrian plaza from 正門 -> Nexus21 -> 新4号館
-    ctx.strokeStyle = "#d8c8a8";
+    ctx.strokeStyle = earth[4];
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(gateX, gateY);
@@ -1042,9 +1002,9 @@
     );
 
     // Hiroden Miyajima Line (tram tracks)
-    paintRailTrack(ctx, loc.vectors.tramLines, "#2c4c3e", "#d6e5d2", "#477859");
+    paintRailTrack(ctx, loc.vectors.tramLines, green[0], slate[2], green[2]);
     // JR Sanyo Main Line
-    paintRailTrack(ctx, loc.vectors.jrLines, "#202e3e", "#ebe4cc", "#5d6a78");
+    paintRailTrack(ctx, loc.vectors.jrLines, ink, earth[6], slate[0]);
 
     // Pass 4: Build clearance mask
     const mask = createClearMask(W, H);

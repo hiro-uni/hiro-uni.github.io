@@ -168,13 +168,15 @@ main {
 }
 
 .map {
+  --map-ink: #29313b;
+  --map-paper: #efe5cb;
+  --map-highlight: #e2c98a;
   position: relative;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   isolation: isolate;
-  border-radius: 10px;
-  border: 2px solid #183446;
-  background: #1b3657;
+  border: 2px solid var(--map-ink);
+  background: #3e5b6f;
   --travel: 640ms cubic-bezier(0.25, 0.78, 0.3, 1);
   --map-x: 0%;
   --map-y: 0%;
@@ -190,6 +192,7 @@ main {
 }
 .terrain,
 .route {
+  image-rendering: pixelated;
   transform-origin: 0 0;
   transform: translate(var(--map-x), var(--map-y)) scale(var(--scale));
   transition:
@@ -247,41 +250,38 @@ main {
   z-index: 3;
 }
 .map-marker[data-kind="venue"] {
-  --dot: #12356d;
+  --dot: #3e5b6f;
 }
 .map-marker[data-kind="stop"] {
-  --dot: #0d61b9;
+  --dot: #597b88;
 }
 .map-marker[data-kind="rest"] {
-  --dot: #167654;
+  --dot: #566b48;
 }
 .map-marker[data-kind="trip"] {
-  --dot: #b34335;
+  --dot: #a36854;
 }
 
 .marker-label {
-  color: var(--ink);
-  background: #fffffff5;
-  border: 2px solid #14262e;
-  border-radius: 5px;
+  color: var(--map-ink);
+  background: var(--map-paper);
+  border: 2px solid var(--map-ink);
   padding: 3px 7px;
   white-space: nowrap;
-  box-shadow: 0 2px 0 #14262e45;
+  box-shadow: 1px 1px 0 var(--map-ink);
   font-size: clamp(0.66rem, 1.1vw, 0.84rem);
   font-weight: 850;
   line-height: 1.2;
 }
 .marker-dot {
-  border: 2px solid #14262e;
-  outline: 2px solid white;
-  border-radius: 50%;
+  border: 2px solid var(--map-ink);
+  outline: 1px solid var(--map-paper);
   width: 32px;
   height: 32px;
   display: grid;
   place-items: center;
-  color: white;
+  color: var(--map-paper);
   background: var(--dot);
-  box-shadow: 0 2px 6px #10265b60;
   flex-shrink: 0;
 }
 .marker-dot img {
@@ -322,12 +322,10 @@ main {
 
 .map-marker[aria-pressed="true"] .marker-label,
 .map-marker:hover .marker-label {
-  color: var(--ink);
-  background: var(--yellow);
-  border-color: #14262e;
+  background: var(--map-highlight);
 }
 .map-marker[aria-pressed="true"] .marker-dot {
-  outline-color: var(--yellow);
+  outline-color: var(--map-highlight);
   transform: scale(1.1);
 }
 
@@ -359,9 +357,8 @@ main {
   position: absolute;
   z-index: 2;
   pointer-events: none;
-  color: white;
-  background: #0b234ee8;
-  border-radius: 5px;
+  color: var(--map-paper);
+  background: var(--map-ink);
 }
 .compass {
   top: 10px;

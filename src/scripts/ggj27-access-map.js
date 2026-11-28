@@ -1,4 +1,5 @@
 import "../../mockups/ggj/access-map/geo-data.js";
+import "../../mockups/ggj/access-map/palette.js";
 import "../../mockups/ggj/access-map/sprites.js";
 import "../../mockups/ggj/access-map/tiles.js";
 import { placesEn } from "../data/ggj-access-map-en.js";
@@ -378,13 +379,15 @@ function positionRouteDots() {
     const group = document.createElementNS(svg, "g");
     group.classList.add("route-dots");
     group.dataset.mode = mode;
+    const dotWidth = 6 / unitX;
+    const dotHeight = 6 / unitY;
     for (const { x, y, progress } of sampleRouteDots(points, unitX, unitY)) {
-      const dot = document.createElementNS(svg, "ellipse");
+      const dot = document.createElementNS(svg, "rect");
       dot.classList.add("route-dot");
-      dot.setAttribute("cx", x);
-      dot.setAttribute("cy", y);
-      dot.setAttribute("rx", 3.2 / unitX);
-      dot.setAttribute("ry", 3.2 / unitY);
+      dot.setAttribute("x", x - dotWidth / 2);
+      dot.setAttribute("y", y - dotHeight / 2);
+      dot.setAttribute("width", dotWidth);
+      dot.setAttribute("height", dotHeight);
       dot.style.setProperty(
         "--route-delay",
         `${step * 360 + progress * 460 - elapsed}ms`,
