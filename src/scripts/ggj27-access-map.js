@@ -92,7 +92,7 @@ const places = {
   jr: {
     name: "JR五日市駅",
     icon: "redWing",
-    copy: "JR山陽本線の駅。隣接する広電五日市駅や、南口の路線バスに乗り換えられます。",
+    copy: "JR山陽本線の駅。岩国行きに乗れば宮島までスグ着くよ。",
   },
   kaikatsu: {
     name: "快活CLUB",

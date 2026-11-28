@@ -649,6 +649,11 @@
     const { width: W, height: H, gridW: GW, gridH: GH, spots } = ns.geo;
     const ov = ns.geo.overview;
     const dem = ns.decodeDem(ov.demRle, GW * GH);
+    // Projected landmark locations shifted a few pixels to clear the river banks.
+    const cityLandmarks = [
+      ["balcomStadium", 643, 156],
+      ["ebayamaWeatherMuseum", 683, 193],
+    ];
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingEnabled = false;
 
@@ -726,6 +731,10 @@
     ];
     for (const [pt, rw, rh] of reserve) {
       mask.blockBox(pt[0], pt[1], rw, rh);
+    }
+    for (const [name, x, y] of cityLandmarks) {
+      const { width, height } = ns.sprites.getSprite(name);
+      mask.blockBox(x, y + 5 - height / 2, width + 8, height + 8);
     }
 
     // Pass 5: Dense Y-sorted SNES Sprite Forest, Urban Skyline, Sakura & Landmarks
@@ -948,13 +957,16 @@
     const [ax, ay] = spots.abomb_dome.overview;
     pushSprite("abombDome", ax + 3, ay + 4, 1.15, 10);
     pushSprite("peaceMuseum", 746, 119, 1, 10);
+    for (const [name, x, y] of cityLandmarks) {
+      pushSprite(name, x, y + 5, 1, 10);
+    }
 
     const [hsx, hsy] = spots.hiroshima.overview;
     pushSprite("hiroshimaStation", hsx, hsy + 8, 1.35, 10);
     pushSprite("jrTrain", hsx - 32, hsy + 4, 1.1, 12);
 
     const [hitX, hitY] = spots.campus.overview;
-    pushSprite("hitCampusOverview", hitX, hitY + 8, 1.3, 10);
+    pushSprite("hitNexus21", hitX, hitY + 8, 0.98, 10);
 
     const [fx, fy] = spots.ferry.overview;
     pushSprite("ferryTerminal", fx, fy + 6, 1.25, 10);
