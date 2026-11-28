@@ -578,6 +578,28 @@
 
   // Dedicated 16x16 UI pixel-art icons (used on markers & bottom access instruction cards)
   const ICON_DEFS = {
+    airplane: [
+      "......kk........",
+      "......kBk.......",
+      ".......kBk......",
+      ".kk.....kBk.....",
+      ".kBk...kkBBkk...",
+      "..kBkkkBBBBBBkk.",
+      "..kBBBBBBBBBBBBk",
+      "..kNNBBBBBBBBkk.",
+      ".kNk...kkBBkk...",
+      ".kk.....kNk.....",
+      ".......kNk......",
+      "......kNk.......",
+      "......kk........",
+    ],
+    airportDistance: [
+      "....kkk.kkk.k........",
+      ".k..k...k.k.k.k.kk.k.",
+      "kkk.kkk.k.k.kk..k.k.k",
+      ".k....k.k.k.k.k.k.k.k",
+      "....kkk.kkk.k.k.k.k.k",
+    ],
     shinkansen: [
       "......kkkk......",
       "....kkffffkk....",

@@ -281,6 +281,46 @@
     image-rendering: pixelated;
   }
 
+  .map-surface :global(.map-marker[data-position="east"]) {
+    --distance-width: clamp(42px, 5vw, 56px);
+    display: grid;
+    grid-template-columns: auto var(--distance-width);
+    justify-items: center;
+    gap: 1px 4px;
+    cursor: inherit;
+    pointer-events: none;
+    transform: translate(-100%, calc(-1 * var(--pin-size) / 2));
+  }
+
+  .map-surface :global([data-position="east"] .marker-label) {
+    grid-area: 2 / 1;
+  }
+
+  .map-surface :global([data-position="east"] .marker-pin) {
+    grid-area: 1 / 2;
+    height: var(--pin-size);
+  }
+
+  .map-surface :global([data-position="east"] .marker-pin::before) {
+    transform: rotate(-45deg);
+  }
+
+  .map-surface :global(.marker-distance) {
+    grid-area: 2 / 2;
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #10265b;
+    border-radius: 3px;
+    background: #fff4b7;
+    image-rendering: pixelated;
+  }
+
+  @media (max-width: 800px) {
+    .map-surface :global(.map-marker[data-position="east"]) {
+      translate: 0 24px;
+    }
+  }
+
   .map-surface :global(.venue-ripple) {
     position: absolute;
     width: clamp(54px, 8vw, 88px);

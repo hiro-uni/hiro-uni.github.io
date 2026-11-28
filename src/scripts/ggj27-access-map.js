@@ -33,6 +33,7 @@ const places = {
     icon: "bus",
     copy: "紙屋町のバスターミナル。路線バスや県内外への高速バス、広島空港行きのリムジンバスが発着します。",
   },
+  airport: { name: "広島空港", icon: "airplane", distance: "+50km" },
   itsukaichi: { name: "五日市（会場）", icon: "ggj" },
   campus: {
     name: "広島工業大学",
@@ -82,6 +83,7 @@ const views = {
     pins: [
       { spot: "hiroshima", position: "below" },
       { spot: "busCenter", position: "left" },
+      { spot: "airport", position: "east" },
       { spot: "itsukaichi", next: "local" },
       { spot: "miyajima", label: "宮島", position: "right", next: "trip" },
     ],
@@ -109,11 +111,18 @@ const views = {
 
 // Coordinates follow the map linked by the Hiroshima Bus Center.
 const { lonMin, lonMax, latMin, latMax } = geo.overview.bounds;
-const busCenterPoint = [
-  ((132.4566 - lonMin) / (lonMax - lonMin)) * geo.width,
-  ((latMax - 34.3953) / (latMax - latMin)) * geo.height,
-];
-const routePlans = createRoutePlans(geo, busCenterPoint);
+function overviewPoint(lat, lon) {
+  return [
+    ((lon - lonMin) / (lonMax - lonMin)) * geo.width,
+    ((latMax - lat) / (latMax - latMin)) * geo.height,
+  ];
+}
+const overviewPoints = {
+  busCenter: overviewPoint(34.3953, 132.4566),
+  // The pin points off the map from the Ōzu area.
+  airport: overviewPoint(34.3877, 132.493),
+};
+const routePlans = createRoutePlans(geo, overviewPoints.busCenter);
 
 const preparedTerrains = new Set();
 let currentView = "overview";
@@ -121,7 +130,7 @@ let selectedSpot;
 let transitionTimer;
 
 function pointFor(spot, terrain) {
-  return spot === "busCenter" ? busCenterPoint : geo.spots[spot][terrain];
+  return overviewPoints[spot] ?? geo.spots[spot][terrain];
 }
 
 function cameraOffset(center, renderedSize, viewportSize, scale) {
@@ -235,9 +244,8 @@ function createVenueRipple() {
 }
 
 function createMarker({ spot, label, position = "above", next }) {
-  const { name, icon } = places[spot];
-  const marker = document.createElement("button");
-  marker.type = "button";
+  const { name, icon, distance } = places[spot];
+  const marker = document.createElement(distance ? "span" : "button");
   marker.className = "map-marker";
   marker.dataset.spot = spot;
   marker.dataset.position = position;
@@ -252,6 +260,16 @@ function createMarker({ spot, label, position = "above", next }) {
   image.src = sprites.getIconDataUrl(icon, 2);
   pin.append(image);
   marker.append(caption, pin);
+
+  if (distance) {
+    const distanceImage = document.createElement("img");
+    distanceImage.className = "marker-distance";
+    distanceImage.alt = distance;
+    distanceImage.src = sprites.getIconDataUrl("airportDistance");
+    marker.append(distanceImage);
+    return marker;
+  }
+  marker.type = "button";
 
   if (next) {
     marker.setAttribute("aria-label", `${caption.textContent}の地図を表示`);
