@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,6 +47,36 @@ function getFilesRecursively(dir) {
   return results;
 }
 
+function isMetadataEmpty(entry) {
+  return !entry || (!entry.title && !entry.description && !entry.image);
+}
+
+function decodeEntities(str) {
+  return str
+    ? str
+        .replace(/&amp;/g, "&")
+        .replace(/&quot;/g, '"')
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&#39;/g, "'")
+    : "";
+}
+
+function normalizeMetadata(raw, url) {
+  let image = (raw.image || "").trim();
+  if (image && !image.startsWith("http")) {
+    const urlObj = new URL(url);
+    image = new URL(image, urlObj.origin).toString();
+  }
+
+  return {
+    title: (raw.title || "").trim(),
+    description: (raw.description || "").trim(),
+    image,
+    siteName: (raw.siteName || "").trim() || new URL(url).hostname,
+  };
+}
+
 async function fetchOgp(url) {
   try {
     console.log(`Fetching OGP for: ${url}`);
@@ -55,6 +86,13 @@ async function fetchOgp(url) {
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
       },
     });
+    if (!response.ok) {
+      console.warn(
+        `HTTP ${response.status} while fetching OGP for ${url}; trying fallback.`,
+      );
+      return null;
+    }
+
     const html = await response.text();
 
     const titleMatch =
@@ -70,34 +108,135 @@ async function fetchOgp(url) {
       /<meta property="og:site_name" content="([^"]+)"/i,
     );
 
-    let image = imageMatch ? imageMatch[1] : "";
-    // Handle relative image paths
-    if (image && !image.startsWith("http")) {
-      const urlObj = new URL(url);
-      image = new URL(image, urlObj.origin).toString();
+    const metadata = normalizeMetadata(
+      {
+        title: decodeEntities(titleMatch ? titleMatch[1] : ""),
+        description: decodeEntities(descMatch ? descMatch[1] : ""),
+        image: decodeEntities(imageMatch ? imageMatch[1] : ""),
+        siteName: decodeEntities(siteNameMatch ? siteNameMatch[1] : ""),
+      },
+      url,
+    );
+
+    if (isMetadataEmpty(metadata)) {
+      console.warn(
+        `No OGP metadata found in response for ${url}; trying fallback.`,
+      );
+      return null;
     }
 
-    // Clean up entities in values (like &amp;)
-    const clean = (str) =>
-      str
-        ? str
-            .replace(/&amp;/g, "&")
-            .replace(/&quot;/g, '"')
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">")
-            .replace(/&#39;/g, "'")
-        : "";
-
-    return {
-      title: clean(titleMatch ? titleMatch[1].trim() : ""),
-      description: clean(descMatch ? descMatch[1].trim() : ""),
-      image: clean(image),
-      siteName: clean(
-        siteNameMatch ? siteNameMatch[1].trim() : new URL(url).hostname,
-      ),
-    };
+    return metadata;
   } catch (error) {
     console.error(`Failed to fetch OGP for ${url}:`, error.message);
+    return null;
+  }
+}
+
+async function fetchOgpViaChrome(url) {
+  if (process.platform !== "darwin") {
+    console.warn(
+      `Chrome fallback is only supported on macOS; skipping ${url}.`,
+    );
+    return null;
+  }
+
+  const extractJs = `(() => {
+    const get = (sel) => document.querySelector(sel)?.getAttribute("content") || "";
+    const title = get('meta[property="og:title"]') || document.title || "";
+    const description = get('meta[property="og:description"]') || get('meta[name="description"]');
+    const image = get('meta[property="og:image"]');
+    const siteName = get('meta[property="og:site_name"]');
+    const isChallenge =
+      document.title === "Just a moment..." ||
+      document.title === "Attention Required! | Cloudflare" ||
+      Boolean(document.querySelector("#challenge-running, #cf-challenge-running"));
+    const ready = !isChallenge && Boolean(title || description || image);
+    return JSON.stringify({ ready, title, description, image, siteName });
+  })()`;
+
+  const appleScript = `
+on run argv
+  set targetUrl to item 1 of argv
+  set jsCode to item 2 of argv
+
+  if application "Google Chrome" is not running then
+    return "CHROME_NOT_RUNNING"
+  end if
+
+  tell application "Google Chrome"
+    if (count of windows) = 0 then
+      make new window
+    end if
+    set newTab to make new tab at end of tabs of front window with properties {URL:targetUrl}
+    set resultJson to ""
+    try
+      repeat 30 times
+        delay 0.5
+        if (loading of newTab) is false then
+          set raw to execute newTab javascript jsCode
+          if raw contains "\\"ready\\":true" then
+            set resultJson to raw
+            exit repeat
+          end if
+          set resultJson to raw
+        end if
+      end repeat
+    on error errMsg
+      try
+        close newTab
+      end try
+      error errMsg
+    end try
+    try
+      close newTab
+    end try
+    return resultJson
+  end tell
+end run
+`;
+
+  try {
+    console.log(`Fetching OGP via Google Chrome for: ${url}`);
+    const stdout = execFileSync("osascript", ["-", url, extractJs], {
+      input: appleScript,
+      encoding: "utf-8",
+      timeout: 30000,
+    });
+
+    const output = stdout.trim();
+    if (output === "CHROME_NOT_RUNNING") {
+      console.warn(
+        `Google Chrome is not running; skipping Chrome fallback for ${url}.`,
+      );
+      return null;
+    }
+
+    if (!output) {
+      return null;
+    }
+
+    const parsed = JSON.parse(output);
+    if (!parsed.ready) {
+      console.warn(
+        `Chrome fallback did not finish loading or was blocked for ${url}.`,
+      );
+      return null;
+    }
+    const metadata = normalizeMetadata(parsed, url);
+    if (isMetadataEmpty(metadata)) {
+      console.warn(`Chrome fallback returned empty OGP metadata for ${url}.`);
+      return null;
+    }
+    return metadata;
+  } catch (error) {
+    const msg = error.stderr || error.message || "";
+    if (msg.includes("JavaScript through AppleScript")) {
+      console.error(
+        "Chrome で Apple Events からの JavaScript 実行が無効です。「表示 > 開発/管理 > Apple Events からの JavaScript を許可」を有効にしてください。",
+      );
+    } else {
+      console.error(`Chrome fallback failed for ${url}:`, msg.trim());
+    }
     return null;
   }
 }
@@ -130,9 +269,12 @@ async function main() {
 
   let updated = false;
   for (const url of urls) {
-    if (!cache[url]) {
-      const metadata = await fetchOgp(url);
-      if (metadata) {
+    if (isMetadataEmpty(cache[url])) {
+      let metadata = await fetchOgp(url);
+      if (!metadata) {
+        metadata = await fetchOgpViaChrome(url);
+      }
+      if (metadata && !isMetadataEmpty(metadata)) {
         cache[url] = metadata;
         updated = true;
       }

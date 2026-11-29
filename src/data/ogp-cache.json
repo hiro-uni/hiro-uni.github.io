@@ -258,10 +258,10 @@
     "siteName": "great-h.doorkeeper.jp"
   },
   "https://twitter.com/csc_kamera25": {
-    "title": "",
-    "description": "",
-    "image": "",
-    "siteName": "twitter.com"
+    "title": "kamera25@CSC (@csc_kamera25) on X",
+    "description": "ネットワークなんも分からん屋。広島Unity勉強会やってます。",
+    "image": "https://pbs.twimg.com/profile_images/680947794211778561/dd_bq3GO_400x400.png",
+    "siteName": "X (formerly Twitter)"
   },
   "http://www.webtouchmeeting.com/meeting/2015/08/82wtm-unity.html": {
     "title": "WEB TOUCH MEETING",
@@ -531,6 +531,12 @@
     "title": "ゲームジャム高梁2026 事前勉強会 (2026/09/26 13:00〜)",
     "description": "# ゲームジャム高梁2026に向けて、事前勉強会を開催します！  こちらは事前勉強会のページです。本編は準備中です。  ## ゲームジャム高梁 事前勉強会とは？  岡山県高梁市でゲームを開発するイベントゲームジャム高梁2026を今年も10月17日(土)〜18日(日) に開催予定です。  このゲームジャム高梁の開催に先立ち、瀬戸内ゲーム制作コミュニティのメンバーが集まり、楽しくスムーズにゲームジャムに参加できるように事前勉強会を開催します！  もちろん勉強会は、ゲーム制作に興味がある方ならどなたでも参加できます。   ゲームジャム高梁へ参加検討中の方ももちろん、他のゲームジャムの準備として...",
     "image": "https://media.connpass.com/thumbs/3c/93/3c935fe448510bc0c2c4d1f997afbe35.png",
+    "siteName": "connpass"
+  },
+  "https://hirouni.connpass.com/event/414403/": {
+    "title": "ゲーム開発もくもく会#5 in 広島 (2026/12/13 13:30〜)",
+    "description": "# 🔰 初心者歓迎！ ゲーム開発もくもく会を開催します！ 🎮  デジタルゲームの開発者、およびゲームメカニクス設計（アナログゲーム開発含む）を行っているエンジニア・クリエイターが集まる、 ゲーム開発もくもく会 を広島で開催します！    * いつもと違う環境で集中してコーディングや実装を進めたい。   * 他の開発者と技術的な意見交換や、設計の相談がしたい。   * 開発中ゲームのテストプレイや、UXのフィードバックを意見交換したい。   * ゲーム開発の学習方法や、ポートフォリオ制作について情報交換したい。   * 来月開催される グローバルゲームジャム 2026 瀬戸内会場 in 広...",
+    "image": "https://media.connpass.com/thumbs/d3/39/d3390295ed65f96c3d2d521c2cb8481b.png",
     "siteName": "connpass"
   }
 }
