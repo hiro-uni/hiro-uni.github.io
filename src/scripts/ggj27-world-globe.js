@@ -1,6 +1,9 @@
 import * as THREE from "three";
 import { worldPlaces } from "./ggj27-world-places.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Line2 } from "three/examples/jsm/lines/Line2.js";
+import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
+import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 
 const card = document.querySelector(".world-card");
 const container = card?.querySelector(".world-canvas");
@@ -21,36 +24,103 @@ if (card && container && marker) {
     scene.add(light);
     const earth = new THREE.Group();
     scene.add(earth);
+    const pinRadius = 1.02;
+    const routeSegments = 128;
+    const turnDuration = 1600;
+    const routeDrawDuration = 1100;
+    const routeFadeStart = 1750;
+    const routeEnd = 3250;
+    const routeColor = new THREE.Color(getComputedStyle(card).getPropertyValue("--lime").trim());
+    const route = new THREE.Group();
+    const routeMaterial = new LineMaterial({
+      color: routeColor,
+      linewidth: 2.75,
+      transparent: true,
+      depthWrite: false,
+    });
+    const glowMaterial = routeMaterial.clone();
+    glowMaterial.linewidth = 6;
+    const routeLine = new Line2(new LineGeometry(), routeMaterial);
+    const routeGlow = new Line2(routeLine.geometry, glowMaterial);
+    const departure = new THREE.Mesh(
+      new THREE.SphereGeometry(0.026, 12, 8),
+      new THREE.MeshBasicMaterial({ color: routeColor, transparent: true, depthWrite: false }),
+    );
+    routeGlow.renderOrder = 1;
+    routeLine.renderOrder = 2;
+    departure.renderOrder = 3;
+    route.add(routeGlow, routeLine, departure);
+    route.visible = false;
+    earth.add(route);
+
     const forward = new THREE.Vector3(0, 0, 1);
     const target = new THREE.Quaternion();
     const current = new THREE.Quaternion();
     const startRotation = new THREE.Quaternion();
     const projected = new THREE.Vector3();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let point = new THREE.Vector3();
+    const point = new THREE.Vector3();
+    let placeIndex;
     let loaded = false;
     let inView = false;
     let frame = 0;
-    let startTime = 0;
+    let elapsed = 0;
+    let startTime = null;
     let nextFrameTime = 0;
     const frameInterval = 1000 / 60;
     let moving = false;
 
+    function buildRoute(from, to) {
+      // Rotate along the shortest arc and lift its middle slightly above the globe.
+      const arc = new THREE.Quaternion().setFromUnitVectors(from, to);
+      const rotation = new THREE.Quaternion();
+      const identity = new THREE.Quaternion();
+      const lift = THREE.MathUtils.clamp(from.angleTo(to) * 0.09, 0.04, 0.2);
+      const points = Array.from({ length: routeSegments + 1 }, (_, i) => {
+        const t = i / routeSegments;
+        rotation.slerpQuaternions(identity, arc, t);
+        return from.clone().applyQuaternion(rotation)
+          .multiplyScalar(pinRadius + Math.sin(Math.PI * t) * lift);
+      });
+      routeLine.geometry.dispose();
+      const geometry = new LineGeometry().setFromPoints(points);
+      routeLine.geometry = geometry;
+      routeGlow.geometry = geometry;
+      departure.position.copy(points[0]);
+    }
+
+    function updateRoute() {
+      route.visible = moving && elapsed < routeEnd;
+      if (!route.visible) return;
+      const draw = Math.min(elapsed / routeDrawDuration, 1);
+      const opacity = 1 - THREE.MathUtils.smoothstep(elapsed, routeFadeStart, routeEnd);
+      routeLine.geometry.instanceCount = Math.floor(routeSegments * (1 - (1 - draw) ** 3));
+      routeMaterial.opacity = opacity;
+      glowMaterial.opacity = opacity * 0.25;
+      departure.material.opacity = opacity;
+    }
+
     // Track the marker on the globe; the star backdrop moves separately.
     function setPlace(index, immediate = false) {
+      if (index === placeIndex && !immediate) return;
       const [x, y] = (worldPlaces[index] || worldPlaces[0]).map;
       const phi = Math.PI * y / 512;
       const theta = Math.PI * 2 * x / 1024;
+      moving = loaded && placeIndex !== undefined && !immediate && !reduced.matches;
+      const previous = moving ? point.clone() : null;
       point.set(-Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
+      placeIndex = index;
+      if (previous) buildRoute(previous, point);
       target.setFromUnitVectors(point, forward);
       card.classList.toggle("stars-shift", index % 2 === 1);
       startRotation.copy(current);
-      startTime = 0;
+      elapsed = 0;
+      startTime = null;
       nextFrameTime = 0;
-      moving = !immediate && !reduced.matches;
       if (!moving) {
         current.copy(target);
       }
+      updateRoute();
       renderOnce();
       start();
     }
@@ -68,7 +138,13 @@ if (card && container && marker) {
     function renderOnce() {
       if (!loaded) return;
       earth.quaternion.copy(current);
-      projected.copy(point).multiplyScalar(1.02).applyQuaternion(current).project(camera);
+      projected.copy(point).multiplyScalar(pinRadius).applyQuaternion(current);
+      // Fade in the pin as it clears the horizon, then reveal the text over the route.
+      const horizon = pinRadius ** 2 / camera.position.z;
+      marker.style.opacity = THREE.MathUtils.smoothstep(projected.z, horizon, 0.55);
+      const labelOpacity = moving ? THREE.MathUtils.smoothstep(elapsed, 850, turnDuration) : 1;
+      marker.style.setProperty("--world-label-opacity", labelOpacity);
+      projected.project(camera);
       marker.style.left = `${(projected.x * .5 + .5) * 100}%`;
       marker.style.top = `${(-projected.y * .5 + .5) * 100}%`;
       renderer.render(scene, camera);
@@ -76,23 +152,33 @@ if (card && container && marker) {
     function animate(time) {
       frame = 0;
       if (!inView || !loaded || !moving) return;
-      if (!startTime) startTime = time;
+      if (startTime === null) startTime = time - elapsed;
       if (!nextFrameTime || time >= nextFrameTime - 0.5) {
         nextFrameTime = nextFrameTime ? Math.max(nextFrameTime + frameInterval, time) : time + frameInterval;
-        const progress = Math.min((time - startTime) / 1600, 1);
+        elapsed = time - startTime;
+        const progress = Math.min(elapsed / turnDuration, 1);
         const ease = 1 - (1 - progress) ** 3;
         current.slerpQuaternions(startRotation, target, ease);
+        updateRoute();
         renderOnce();
-        if (progress === 1) moving = false;
+        if (elapsed >= routeEnd) moving = false;
       }
       if (moving) frame = requestAnimationFrame(animate);
     }
     function start() { if (!frame && inView && loaded && moving) frame = requestAnimationFrame(animate); }
     card.addEventListener("world-place-change", (event) => setPlace(event.detail));
+    reduced.addEventListener("change", () => {
+      if (reduced.matches && moving) setPlace(placeIndex, true);
+    });
     new ResizeObserver(resize).observe(container);
     new IntersectionObserver(([entry]) => {
       inView = entry.isIntersecting;
-      if (!inView && frame) { cancelAnimationFrame(frame); frame = 0; startTime = 0; nextFrameTime = 0; startRotation.copy(current); }
+      if (!inView && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        startTime = null;
+        nextFrameTime = 0;
+      }
       if (inView) start();
     }, { threshold: .1 }).observe(card);
     new GLTFLoader().load("/assets/ggj/earth.glb", ({ scene: model }) => {
