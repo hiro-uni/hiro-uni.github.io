@@ -25,7 +25,7 @@ if (card && container && marker) {
     const earth = new THREE.Group();
     scene.add(earth);
     const pinRadius = 1.02;
-    const routeSegments = 128;
+    const routeSegments = 192;
     const turnDuration = 1600;
     const routeDrawDuration = 1100;
     const routeFadeStart = 1750;
@@ -57,6 +57,10 @@ if (card && container && marker) {
     const target = new THREE.Quaternion();
     const current = new THREE.Quaternion();
     const startRotation = new THREE.Quaternion();
+    const alignedStart = new THREE.Quaternion();
+    const sweepRotation = new THREE.Quaternion();
+    const sweepAxis = new THREE.Vector3();
+    const tiltAxis = new THREE.Vector3();
     const projected = new THREE.Vector3();
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const point = new THREE.Vector3();
@@ -69,17 +73,23 @@ if (card && container && marker) {
     let nextFrameTime = 0;
     const frameInterval = 1000 / 60;
     let moving = false;
+    let sweepAngle = 0;
+    let turnProgress = 1;
 
     function buildRoute(from, to) {
-      // Rotate along the shortest arc and lift its middle slightly above the globe.
-      const arc = new THREE.Quaternion().setFromUnitVectors(from, to);
-      const rotation = new THREE.Quaternion();
-      const identity = new THREE.Quaternion();
-      const lift = THREE.MathUtils.clamp(from.angleTo(to) * 0.09, 0.04, 0.2);
+      sweepAxis.crossVectors(from, to);
+      if (sweepAxis.lengthSq() < 1e-12) {
+        sweepAxis.crossVectors(from, Math.abs(from.z) < 0.9 ? forward : camera.up);
+      }
+      sweepAxis.normalize();
+      const shortAngle = from.angleTo(to);
+      sweepAngle = Math.random() < 0.5 ? shortAngle - 2 * Math.PI : shortAngle;
+      // Factor out the sweep so the earth settles into the destination's usual orientation.
+      alignedStart.copy(target).multiply(sweepRotation.setFromAxisAngle(sweepAxis, sweepAngle));
+      const lift = THREE.MathUtils.clamp(Math.abs(sweepAngle) * 0.09, 0.04, 0.2);
       const points = Array.from({ length: routeSegments + 1 }, (_, i) => {
         const t = i / routeSegments;
-        rotation.slerpQuaternions(identity, arc, t);
-        return from.clone().applyQuaternion(rotation)
+        return from.clone().applyAxisAngle(sweepAxis, sweepAngle * t)
           .multiplyScalar(pinRadius + Math.sin(Math.PI * t) * lift);
       });
       routeLine.geometry.dispose();
@@ -110,13 +120,14 @@ if (card && container && marker) {
       const previous = moving ? point.clone() : null;
       point.set(-Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
       placeIndex = index;
-      if (previous) buildRoute(previous, point);
       target.setFromUnitVectors(point, forward);
+      if (previous) buildRoute(previous, point);
       card.classList.toggle("stars-shift", index % 2 === 1);
       startRotation.copy(current);
       elapsed = 0;
       startTime = null;
       nextFrameTime = 0;
+      turnProgress = moving ? 0 : 1;
       if (!moving) {
         current.copy(target);
       }
@@ -139,9 +150,10 @@ if (card && container && marker) {
       if (!loaded) return;
       earth.quaternion.copy(current);
       projected.copy(point).multiplyScalar(pinRadius).applyQuaternion(current);
-      // Fade in the pin as it clears the horizon, then reveal the text over the route.
+      // On a long arc, wait until the destination is coming back into view.
       const horizon = pinRadius ** 2 / camera.position.z;
-      marker.style.opacity = THREE.MathUtils.smoothstep(projected.z, horizon, 0.55);
+      const pinReveal = sweepAngle < 0 ? THREE.MathUtils.smoothstep(turnProgress, 0.45, 0.6) : 1;
+      marker.style.opacity = pinReveal * THREE.MathUtils.smoothstep(projected.z, horizon, 0.55);
       const labelOpacity = moving ? THREE.MathUtils.smoothstep(elapsed, 850, turnDuration) : 1;
       marker.style.setProperty("--world-label-opacity", labelOpacity);
       projected.project(camera);
@@ -157,8 +169,13 @@ if (card && container && marker) {
         nextFrameTime = nextFrameTime ? Math.max(nextFrameTime + frameInterval, time) : time + frameInterval;
         elapsed = time - startTime;
         const progress = Math.min(elapsed / turnDuration, 1);
-        const ease = 1 - (1 - progress) ** 3;
-        current.slerpQuaternions(startRotation, target, ease);
+        turnProgress = 1 - (1 - progress) ** 3;
+        sweepRotation.setFromAxisAngle(sweepAxis, -sweepAngle * turnProgress);
+        current.slerpQuaternions(startRotation, alignedStart, turnProgress).multiply(sweepRotation);
+        // Tilt away from the route plane mid-turn so the arc is visible in perspective.
+        tiltAxis.copy(sweepAxis).applyQuaternion(current).cross(forward);
+        const tiltAngle = 0.35 * Math.sin(Math.PI * turnProgress) * tiltAxis.length();
+        current.premultiply(sweepRotation.setFromAxisAngle(tiltAxis.normalize(), tiltAngle));
         updateRoute();
         renderOnce();
         if (elapsed >= routeEnd) moving = false;
