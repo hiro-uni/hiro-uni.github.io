@@ -3,14 +3,14 @@ import { routesEn } from "../data/ggj-access-map-en.js";
 const localOptionsJa = [
   {
     mode: "rail",
-    label: "広電＋徒歩",
-    legs: "広電で楽々園電停へ 約4分 → 徒歩 約15分",
+    label: "広島電鉄＋徒歩",
+    legs: "広島電鉄で楽々園電停へ 約4分 → 徒歩 約15分",
     minutes: 19,
   },
   {
     mode: "bus",
     label: "路線バス＋徒歩",
-    legs: "路線バスで広島工大入口へ 約6分 → 徒歩 約3分",
+    legs: "路線バス(広電バス)で広島工大入口へ 約6分 → 徒歩 約3分",
     minutes: 9,
   },
 ];

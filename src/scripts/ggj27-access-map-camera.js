@@ -18,6 +18,11 @@ function fitOffset(offset, sceneSize, viewportSize) {
     : Math.min(0, Math.max(remaining, offset));
 }
 
+function scaleBounds(height, terrainHeight) {
+  const minScale = Math.max(1, height / terrainHeight);
+  return { minScale, maxScale: Math.max(maxZoom, minScale) };
+}
+
 export function calculateMapCamera(
   geo,
   { width, height, view, expanded, touchCamera },
@@ -56,14 +61,20 @@ export function calculateMapCamera(
   let frame = inlineFrame;
 
   if (expanded) {
+    const { minScale, maxScale } = scaleBounds(height, terrainHeight);
     // Match the reference framing and keep 590 map pixels visible on tall phones.
     const initialScale = expandedOverview
-      ? Math.min(maxZoom, Math.max(2.3, height / (590 * unitY)))
-      : Math.max(1.25, inlineFrame.scale);
-    const scale = touchCamera?.scale ?? initialScale;
-    const centerX = touchCamera?.x ?? (isLocal ? 0.5 : focusX / geo.width);
+      ? Math.min(maxScale, Math.max(minScale, 2.3, height / (590 * unitY)))
+      : Math.min(maxScale, Math.max(minScale, 1.25, inlineFrame.scale));
+    const scale = Math.min(
+      maxScale,
+      Math.max(minScale, touchCamera?.scale ?? initialScale),
+    );
+    const [localFocusX, localFocusY] = geo.spots.campus.local;
+    const centerX =
+      touchCamera?.x ?? (isLocal ? localFocusX : focusX) / geo.width;
     const centerY =
-      touchCamera?.y ?? (isLocal ? localCenterY : focusY) / geo.height;
+      touchCamera?.y ?? (isLocal ? localFocusY : focusY) / geo.height;
     frame = {
       x: fitOffset(width / 2 - centerX * width * scale, width * scale, width),
       y: fitOffset(
@@ -79,7 +90,11 @@ export function calculateMapCamera(
 }
 
 export function moveMapCamera(camera, from, to, { left, top }, factor) {
-  const scale = Math.min(maxZoom, Math.max(1, camera.scale * factor));
+  const { minScale, maxScale } = scaleBounds(
+    camera.height,
+    camera.terrainHeight,
+  );
+  const scale = Math.min(maxScale, Math.max(minScale, camera.scale * factor));
   const ratio = scale / camera.scale;
   const sceneWidth = camera.width * scale;
   const sceneHeight = camera.terrainHeight * scale;

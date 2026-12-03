@@ -45,12 +45,12 @@ const places = {
   hiroshima: {
     name: "JR広島駅",
     icon: "shinkansen",
-    copy: "新幹線や山陽本線、広島電鉄が発着します。会場へはJR山陽本線で行くのが早いです。広電乗ってお昼に平和記念公園巡りもオススメ。",
+    copy: "新幹線や山陽本線、広島電鉄が発着するよ。会場へはJR山陽本線でスグ行けるし。広電乗って初日のお昼に平和記念公園巡りもオススメ。",
   },
   busCenter: {
     name: "広島バスセンター",
     icon: "bus",
-    copy: "広島市内のバスターミナル。市内の路線バスや県内外への高速バスが秒単位で発着します。",
+    copy: "広島市内のバスターミナルだよ。市内の路線バスや県内外への高速バスが秒単位で発着オーライ！",
   },
   airport: {
     name: "岩国錦帯橋空港",
@@ -64,7 +64,7 @@ const places = {
   ujina: {
     name: "広島港",
     icon: "ferry",
-    copy: "海の玄関口。江田島や呉、愛媛からの旅人を迎える。",
+    copy: "江田島や呉、愛媛からの旅人を迎える、広島の海の玄関口だよ。",
     link: {
       url: "https://www.city.hiroshima.lg.jp/facility/port/1026902/1035953/1014528.html",
       label: "宇品旅客ターミナルへのアクセス",
@@ -73,42 +73,42 @@ const places = {
   campus: {
     name: "広島工業大学",
     icon: "ggj",
-    copy: "GGJ 2027の会場は、五日市キャンパスの新4号館 4階418号室（HIT Innovation Lab）です。",
+    copy: "GGJイベント会場は「新4号館 4階418号室（HIT Innovation Lab）」だよ。ヒロユニもここから生まれたの！",
   },
   bus: {
     name: "広島工大入口",
     icon: "bus",
-    copy: "バスで降りるならここ、JR五日市駅南口から乗ってね。大学の正門が近くだけど、本数少なめなので時間に気をつけて。",
+    copy: "バスで降りたらすぐ大学の正門。JR五日市駅南口から乗れるけど、本数少なめなので時間に気をつけて。",
   },
   rakuraku: {
     name: "楽々園電停",
     icon: "tram",
-    copy: "広島電鉄 宮島線の電停。広島工業大学の最寄り電停です。",
+    copy: "広島工業大学の最寄りの 広島電鉄 宮島線 の電停。広島の人は「市電」が止まるところは「駅」って言わないの「電停」だよ。",
   },
   honoyu: {
     name: "ほの湯 楽々園",
     icon: "onsen",
-    copy: "楽々園の目の前の温浴施設。GGJで疲れた正気を露天風呂や休憩スペースで補おう。",
+    copy: "楽々園電停からすぐの温浴施設。GGJで疲れた正気を露天風呂や休憩スペースで補おうね。土日夜はスゴく混むから昼に行くのも考えてみて。",
   },
   jr: {
     name: "JR五日市駅",
     icon: "redWing",
-    copy: "JR山陽本線の駅。岩国行きに乗れば宮島までスグ着くよ。",
+    copy: "広島工業大学最寄りのJR山陽本線の駅。ここから乗れば宮島や広島駅まではスグに着くよ。",
   },
   kaikatsu: {
     name: "快活CLUB",
     icon: "cafe",
-    copy: "JR五日市駅南口そばのネットカフェ。鍵付き個室もあり。手軽にリフレッシュしよう。",
+    copy: "JR五日市駅南口そばのネットカフェ。鍵付き個室もあり。手軽にリフレッシュできるよ。",
   },
   ferry: {
     name: "宮島口・桟橋",
     icon: "ferry",
-    copy: "宮島へのフェリーが発着する桟橋。JR宮島口駅と広電宮島口駅が近くにあります。",
+    copy: "宮島へのフェリーが発着する桟橋。JR宮島口駅と広電宮島口駅が近くにあるよ。",
   },
   miyajima: {
     name: "宮島（厳島神社）",
     icon: "torii",
-    copy: "海にそびえ立つ大鳥居と神の島「厳島」。会場から鳥居まではたったの40分。初日の昼 や もう1泊 して観光しよう。",
+    copy: "海にそびえ立つ大鳥居と神の島「厳島」。会場から鳥居まではたったの1時間だよ。初日の昼 や もう1泊 して観光するのも良いかもね。",
   },
 };
 const localizedPlaces = english ? placesEn : places;
@@ -127,6 +127,7 @@ const views = {
         labelEn: "HIT Campus (Venue)",
         next: "local",
       },
+      { spot: "jr", position: "below", mobileOnly: true },
       { spot: "miyajima", label: "宮島", position: "right", next: "trip" },
     ],
   },
@@ -231,11 +232,15 @@ function updateGoogleMapsLink(terrain) {
   googleMapsLink.href = `https://www.google.com/maps/@?${params}`;
 }
 
+function visiblePins(pins) {
+  return pins.filter((pin) => !pin.mobileOnly || mobile.matches);
+}
+
 function positionMarkers({ terrain, pins }) {
   const { width, terrainHeight, x, y, scale } = camera;
   const unitX = width / geo.width;
   const unitY = terrainHeight / geo.height;
-  for (const { spot, position, offset = [0, 0] } of pins) {
+  for (const { spot, position, offset = [0, 0] } of visiblePins(pins)) {
     // The airport lies outside the map and uses screen-relative positioning.
     if (position === "west-edge") continue;
     const [pinX, pinY] = pointFor(spot, terrain);
@@ -437,6 +442,13 @@ function syncBackButton() {
   );
 }
 
+function syncMarkers(pins) {
+  markerBySpot = new Map(
+    visiblePins(pins).map((pin) => [pin.spot, createMarker(pin)]),
+  );
+  markers.replaceChildren(...markerBySpot.values());
+}
+
 function showView(view) {
   const { terrain, pins, initialSpot } = views[view];
   const previousTerrain = views[currentView].terrain;
@@ -453,8 +465,7 @@ function showView(view) {
   currentView = view;
   map.dataset.view = view;
   syncBackButton();
-  markerBySpot = new Map(pins.map((pin) => [pin.spot, createMarker(pin)]));
-  markers.replaceChildren(...markerBySpot.values());
+  syncMarkers(pins);
   selectSpot(initialSpot);
   positionMap();
 
@@ -533,6 +544,8 @@ mobile.addEventListener("change", () => {
     return;
   }
   expand.hidden = !mobile.matches;
+  syncMarkers(views[currentView].pins);
+  if (selectedSpot && !markerBySpot.has(selectedSpot)) selectSpot();
   positionMap();
 });
 expand.hidden = !mobile.matches;
