@@ -424,11 +424,17 @@ import { worldPlaces } from "./ggj27-world-places.js";
     );
   }
 
+  const hero = document.querySelector(".landing-hero");
   let scheduled = false;
   function update() {
     // Keep focused controls available even when scroll position changes.
+    const pastHero = hero
+      ? hero.getBoundingClientRect().bottom <= 0
+      : window.scrollY > 80;
     const visible =
-      window.scrollY > 80 || header.contains(document.activeElement);
+      pastHero ||
+      header.classList.contains("menu-open") ||
+      header.contains(document.activeElement);
     header.classList.toggle("is-visible", visible);
     const headerHeight = header.getBoundingClientRect().height;
     document.documentElement.style.setProperty(
