@@ -372,10 +372,15 @@ function positionRouteDots() {
   layer.replaceChildren(...groups);
 }
 
+function shouldSwitchView(next) {
+  return Boolean(next) && !(mobile.matches && next === "trip");
+}
+
 function createMarker({ spot, label, labelEn, position = "above", next }) {
   const { icon } = places[spot];
   const { name, pinLabel } = localizedPlaces[spot];
   const hasRoute = Boolean(routePlans[currentView]?.[spot]);
+  const switchesView = shouldSwitchView(next);
   const marker = document.createElement("button");
   marker.type = "button";
   marker.className = "map-marker";
@@ -395,7 +400,7 @@ function createMarker({ spot, label, labelEn, position = "above", next }) {
   pin.append(image);
   marker.append(caption, pin);
 
-  if (next) {
+  if (switchesView) {
     marker.setAttribute(
       "aria-label",
       english ? `Open the ${name} map` : `${caption.textContent}の地図を表示`,
@@ -411,7 +416,7 @@ function createMarker({ spot, label, labelEn, position = "above", next }) {
     });
   }
   marker.addEventListener("click", (event) => {
-    if (next) {
+    if (shouldSwitchView(next)) {
       showView(next);
       if (event.detail === 0) back.focus({ preventScroll: true });
     } else if (event.detail === 0 && selectedSpot === spot && hasRoute) {
@@ -548,7 +553,13 @@ map.addEventListener("click", (event) => {
     const dy = event.clientY - (top + height / 2);
     return Math.hypot(dx, dy) <= radius;
   });
-  if (nearby) showView(nearby.next);
+  if (nearby) {
+    if (shouldSwitchView(nearby.next)) {
+      showView(nearby.next);
+    } else {
+      selectSpot(selectedSpot === nearby.spot ? undefined : nearby.spot);
+    }
+  }
 });
 
 const setSeaTerrain = animateSea(

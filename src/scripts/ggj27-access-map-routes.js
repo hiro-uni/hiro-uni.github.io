@@ -99,31 +99,33 @@ export function createRoutePlans(geo, busCenterPoint, english = false) {
       step: segment.step + startAt,
     }));
 
+  const miyajimaPlan = {
+    options: [
+      {
+        mode: "rail",
+        label: "JR山陽本線",
+        legs: "五日市駅 → JR宮島口駅",
+        minutes: 12,
+        ...translations.miyajimaRail,
+      },
+      {
+        mode: "ferry",
+        label: "フェリー",
+        legs: "JR宮島口駅から桟橋へ徒歩で乗り換え → 宮島桟橋",
+        minutes: 10,
+        ...translations.miyajimaFerry,
+      },
+    ],
+    segments: [
+      { mode: "rail", points: jrMiyajima.slice(0, -1), step: 0 },
+      { mode: "walk", points: jrMiyajima.slice(-2), step: 1 },
+      { mode: "ferry", points: ferryMiyajima.slice(0, 3), step: 2 },
+    ],
+  };
+
   return {
     trip: {
-      miyajima: {
-        options: [
-          {
-            mode: "rail",
-            label: "JR山陽本線",
-            legs: "五日市駅 → JR宮島口駅",
-            minutes: 12,
-            ...translations.miyajimaRail,
-          },
-          {
-            mode: "ferry",
-            label: "フェリー",
-            legs: "JR宮島口駅から桟橋へ徒歩で乗り換え → 宮島桟橋",
-            minutes: 10,
-            ...translations.miyajimaFerry,
-          },
-        ],
-        segments: [
-          { mode: "rail", points: jrMiyajima.slice(0, -1), step: 0 },
-          { mode: "walk", points: jrMiyajima.slice(-2), step: 1 },
-          { mode: "ferry", points: ferryMiyajima.slice(0, 3), step: 2 },
-        ],
-      },
+      miyajima: miyajimaPlan,
     },
     local: {
       jr: { options: localOptions, segments: localSegments },
@@ -137,6 +139,7 @@ export function createRoutePlans(geo, busCenterPoint, english = false) {
       },
     },
     overview: {
+      miyajima: miyajimaPlan,
       hiroshima: {
         options: localOptions.map((option) => ({
           ...option,
