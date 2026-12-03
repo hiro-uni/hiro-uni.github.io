@@ -23,8 +23,10 @@ import { worldPlaces } from "./ggj27-world-places.js";
     const next = carousel.querySelector(".ggj-card-next");
     const position = carousel.querySelector(".ggj-card-position");
     const dots = position.querySelectorAll(".ggj-card-dot");
+    const scrollPadLeft = () =>
+      parseFloat(getComputedStyle(track).scrollPaddingLeft) || 0;
     const cardDistance = (card) =>
-      card.getBoundingClientRect().left - track.getBoundingClientRect().left;
+      card.getBoundingClientRect().left - track.getBoundingClientRect().left - scrollPadLeft();
     const activeIndex = () =>
       cards.reduce((best, card, index) =>
         Math.abs(cardDistance(card)) < Math.abs(cardDistance(cards[best])) ? index : best, 0);
