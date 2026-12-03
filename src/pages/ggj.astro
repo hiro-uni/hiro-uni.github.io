@@ -241,8 +241,9 @@ const eventData = {
           <h2 id="memories-title">過去の広島会場の様子
           </h2>
         </div>
-        <div class="jam-photo-grid">
-          <figure>
+        <div class="ggj-card-carousel">
+          <div class="jam-photo-grid ggj-card-track" id="memory-cards" role="group" aria-labelledby="memories-title" tabindex="0">
+            <figure>
             <img
               src="/ggj27/assets/opening.jpg"
               sizes="(min-width: 800px) 50vw, 100vw"
@@ -295,6 +296,8 @@ const eventData = {
               </p>
             </figcaption>
           </figure>
+          </div>
+          <GgjCarouselControls trackId="memory-cards" count={3} />
         </div>
         <div class="jam-first-visit">
           <div>
@@ -499,7 +502,7 @@ const eventData = {
               <dt>開催日</dt>
               <dd>
                 <strong>2027年1月29日（金）17:00 〜31日（日）19:00 </strong>
-                <span>開発時間は48時間。</span>
+                <span>開発時間は48時間。ずっ〜と会場で。</span>
               </dd>
             </div>
             <div>

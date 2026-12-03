@@ -366,8 +366,9 @@ const eventData = {
         <div class="section-heading">
           <h2 id="memories-title">Inside Past Hiroshima Jams</h2>
         </div>
-        <div class="jam-photo-grid">
-          <figure>
+        <div class="ggj-card-carousel">
+          <div class="jam-photo-grid ggj-card-track" id="memory-cards" role="group" aria-labelledby="memories-title" tabindex="0">
+            <figure>
             <img
               src="/ggj27/assets/opening.jpg"
               sizes="(min-width: 800px) 50vw, 100vw"
@@ -426,6 +427,8 @@ const eventData = {
               </p>
             </figcaption>
           </figure>
+          </div>
+          <GgjCarouselControls trackId="memory-cards" count={3} en />
         </div>
         <div class="jam-first-visit">
           <div>
