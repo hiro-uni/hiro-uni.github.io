@@ -58,7 +58,7 @@ export const placesEn = {
   miyajima: {
     name: "Miyajima (Itsukushima Shrine)",
     pinLabel: "Miyajima",
-    copy: "Visit the island of Itsukushima and its famous torii gate in the sea. Consider a lunchtime visit on the first day or staying an extra night after the jam.",
+    copy: "Visit the island of Itsukushima and its famous O-Torii gate in the sea. Consider a lunchtime visit on the first day or staying an extra night after the jam.",
   },
 };
 
