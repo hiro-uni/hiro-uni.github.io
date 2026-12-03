@@ -111,6 +111,11 @@ const backLabel = english
         </div>
         <a class="spot-link" hidden></a>
       </div>
+      <div class="spot-speaker" aria-hidden="true">
+        <img class="spot-speaker-idle" alt="" width="60" height="87" />
+        <img class="spot-speaker-mouth" alt="" width="60" height="87" />
+        <img class="spot-speaker-blink" alt="" width="60" height="87" />
+      </div>
     </aside>
     <dialog
       class="map-expanded"
@@ -767,12 +772,80 @@ const backLabel = english
     );
     position: absolute;
     right: 1rem;
-    bottom: 3.5rem;
+    bottom: 5rem;
     z-index: 2;
     width: min(20rem, 39%);
     isolation: isolate;
     color: var(--map-frame-ink);
     filter: drop-shadow(3px 4px 0 #29313b80);
+  }
+
+  .spot-speaker {
+    position: absolute;
+    left: 4px;
+    bottom: -80px;
+    width: 60px;
+    height: 87px;
+    pointer-events: none;
+  }
+
+  .spot-speaker img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .spot-speaker-mouth,
+  .spot-speaker-blink {
+    opacity: 0;
+  }
+
+  .spot-panel:not([hidden]) .spot-speaker {
+    animation: speaker-bob 0.36s steps(2, end) infinite;
+  }
+
+  .spot-panel:not([hidden]) .spot-speaker-mouth {
+    animation: speaker-mouth 0.36s steps(1, end) infinite;
+  }
+
+  .spot-panel:not([hidden]) .spot-speaker-blink {
+    animation: speaker-blink 3.6s steps(1, end) infinite;
+  }
+
+  @keyframes speaker-bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -2px;
+    }
+  }
+
+  @keyframes speaker-mouth {
+    0%,
+    49% {
+      opacity: 0;
+    }
+    50%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes speaker-blink {
+    0%,
+    92%,
+    98%,
+    100% {
+      opacity: 0;
+    }
+    93%,
+    97% {
+      opacity: 1;
+    }
   }
 
   .spot-panel::before,
@@ -803,21 +876,27 @@ const backLabel = english
     --bubble-direction: -1;
     left: 1rem;
     right: auto;
-    bottom: 1.75rem;
+    bottom: 5rem;
+  }
+
+  .spot-panel[data-side="left"] .spot-speaker {
+    left: auto;
+    right: 4px;
+    transform: scaleX(-1);
   }
 
   @media (max-width: 800px) {
     .spot-panel,
     .spot-panel[data-side="left"] {
       position: fixed;
-      inset: auto 0.75rem calc(1.125rem + env(safe-area-inset-bottom));
+      inset: auto 0.75rem calc(5rem + env(safe-area-inset-bottom));
       z-index: 31;
       width: auto;
     }
 
     .spot-panel-content {
       box-sizing: border-box;
-      max-height: min(50dvh, 22rem);
+      max-height: min(44dvh, 20rem);
       overflow: auto;
     }
 
@@ -836,7 +915,10 @@ const backLabel = english
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .spot-panel:not([hidden]) {
+    .spot-panel:not([hidden]),
+    .spot-panel:not([hidden]) .spot-speaker,
+    .spot-panel:not([hidden]) .spot-speaker-mouth,
+    .spot-panel:not([hidden]) .spot-speaker-blink {
       animation: none;
     }
   }

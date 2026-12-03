@@ -571,6 +571,18 @@ const setSeaTerrain = animateSea(
   reducedMotion,
 );
 googleMapsLink.querySelector("img").src = sprites.getIconDataUrl("mapLink", 1);
+panel.querySelector(".spot-speaker-idle").src = sprites.getIconDataUrl(
+  "godotteIdle",
+  1,
+);
+panel.querySelector(".spot-speaker-mouth").src = sprites.getIconDataUrl(
+  "godotteMouth",
+  1,
+);
+panel.querySelector(".spot-speaker-blink").src = sprites.getIconDataUrl(
+  "godotteBlink",
+  1,
+);
 section.querySelectorAll("[data-map-control-icon]").forEach((image) => {
   image.src = sprites.getIconDataUrl(image.dataset.mapControlIcon);
 });
