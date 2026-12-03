@@ -47,8 +47,9 @@ const eventData = {
   "@id": "https://hiro-uni.github.io/ggj/#event",
   name: "Global Game Jam 2027 瀬戸内会場 in 広島",
   description:
-    "ゲーム制作が初めてでも、ひとりでも。仲間と共通のテーマからゲームをつくる48時間のイベント。広島工業大学で開催。参加無料。",
+    "2027年1月29日〜31日に広島工業大学で開催する48時間のゲーム制作イベント「Global Game Jam 2027 瀬戸内会場」。参加無料！初心者・学生・非エンジニア・1人参加も大歓迎。Unity・Godot・Unreal Engineなど使用ツール自由。",
   url: "https://hiro-uni.github.io/ggj/",
+  doorTime: "2027-01-29T16:30:00+09:00",
   startDate: "2027-01-29T17:00:00+09:00",
   endDate: "2027-01-31T19:00:00+09:00",
   eventStatus: "https://schema.org/EventScheduled",
@@ -56,6 +57,7 @@ const eventData = {
   location: {
     "@type": "Place",
     name: "広島工業大学 五日市キャンパス 新4号館 4階418号室 (HIT Innovation Lab)",
+    sameAs: "https://maps.app.goo.gl/nL7KeJcypyKS8SRK9",
     address: {
       "@type": "PostalAddress",
       streetAddress: "三宅2丁目1-1 新4号館 4階418号室",
@@ -66,9 +68,12 @@ const eventData = {
     },
   },
   image: [
+    "https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg",
     "https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima-1024.webp",
+    new URL(setouchiLogo.src, "https://hiro-uni.github.io").href,
   ],
   isAccessibleForFree: true,
+  maximumAttendeeCapacity: 30,
   performer: {
     "@type": "Person",
     name: "山根信二",
@@ -79,6 +84,7 @@ const eventData = {
     priceCurrency: "JPY",
     url: "https://hirouni.connpass.com/event/408904/",
     validFrom: "2026-10-30T12:31:00+09:00",
+    validThrough: "2027-01-31T19:00:00+09:00",
     availability: "https://schema.org/InStock",
   },
   organizer: [
@@ -102,10 +108,10 @@ const eventData = {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Global Game Jam 2027 瀬戸内会場 in 広島｜48時間のゲーム制作イベント</title>
+    <title>Global Game Jam 2027 瀬戸内会場 in 広島（1/29〜31）参加者募集中｜参加無料</title>
     <meta
       name="description"
-      content="ゲーム制作が初めてでも、ひとりでも。2027年1月29日〜31日、広島工業大学で仲間とゲームをつくる48時間。参加無料。15歳以上（高校生を含む）、プロ・アマ問わず。Global Game Jam 2027 瀬戸内会場 in 広島の参加案内。"
+      content="2027年1月29日〜31日に広島工業大学で開催する48時間のゲーム制作イベント「Global Game Jam 2027 瀬戸内会場」。参加無料！初心者・学生・非エンジニア・1人参加も大歓迎。connpassからエントリー受付中。"
     />
     <link rel="canonical" href="https://hiro-uni.github.io/ggj/" />
     <link
@@ -127,11 +133,11 @@ const eventData = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       property="og:title"
-      content="GGJ 2027 瀬戸内会場 in 広島｜初めてでも、ひとりでも。"
+      content="Global Game Jam 2027 瀬戸内会場 in 広島（1/29〜31）参加者募集中"
     />
     <meta
       property="og:description"
-      content="仲間とゲームをつくる48時間。2027年1月29日〜31日・広島工業大学・参加無料。"
+      content="仲間とゲームをつくる48時間！2027年1月29日〜31日・広島工業大学で開催（参加無料）。初心者・学生・非エンジニア・1人参加も大歓迎。connpassから参加申込受付中。"
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hiro-uni.github.io/ggj/" />
@@ -140,23 +146,23 @@ const eventData = {
     <meta property="og:locale:alternate" content="en_US" />
     <meta
       property="og:image"
-      content={new URL(setouchiLogo.src, "https://hiro-uni.github.io").href}
+      content="https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg"
     />
-    <meta property="og:image:alt" content="Global Game Jam Setouchiのロゴ" />
+    <meta property="og:image:alt" content="Global Game Jam 瀬戸内会場 in 広島でゲームを制作する参加者" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="GGJ 2027 瀬戸内会場 in 広島｜初めてでも、ひとりでも。"
+      content="Global Game Jam 2027 瀬戸内会場 in 広島（1/29〜31）参加者募集中"
     />
     <meta
       name="twitter:description"
-      content="仲間とゲームをつくる48時間。2027年1月29日〜31日・広島工業大学・参加無料。"
+      content="仲間とゲームをつくる48時間！2027年1月29日〜31日・広島工業大学で開催（参加無料）。初心者・学生・非エンジニア・1人参加も大歓迎。connpassから参加申込受付中。"
     />
     <meta
       name="twitter:image"
-      content={new URL(setouchiLogo.src, "https://hiro-uni.github.io").href}
+      content="https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg"
     />
-    <meta name="twitter:image:alt" content="Global Game Jam Setouchiのロゴ" />
+    <meta name="twitter:image:alt" content="Global Game Jam 瀬戸内会場 in 広島でゲームを制作する参加者" />
 
     <link
       rel="preload"
@@ -427,9 +433,9 @@ const eventData = {
         </div>
         <div class="welcome-grid">
           <article>
-            <h3>初めてのゲームづくりに。</h3>
+            <h3>初めてのゲームづくり・Unity等の実践に。</h3>
             <p>
-              Unreal Engine や Unity を学び始めた人も、これから触ってみたい人も。手を動かして、試して、ゲームができていく面白さを味わってみよう。
+              使用するエンジンやツールは自由！Unity・Godot・Unreal Engine などを勉強会や独学で学び始めた人も、これから触ってみたい人も、広島のゲームクリエイター仲間と手を動かしてゲームづくりの面白さを味わってみよう。
             </p>
           </article>
           <article>
@@ -525,6 +531,15 @@ const eventData = {
                 <strong>無料</strong>
                 <span class="eligibility-note">
                   リリースパーティはみんなで割り勘します。
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>使用ツール</dt>
+              <dd>
+                <strong>Unity / Godot / Unreal Engine など自由</strong>
+                <span>
+                  デジタルゲームだけでなく、ボードゲーム等のアナログゲーム制作も歓迎です。
                 </span>
               </dd>
             </div>
@@ -817,6 +832,45 @@ const eventData = {
               </li>
             </ol>
             <GgjCarouselControls trackId="entry-cards" count={3} />
+            <div class="entry-faq" aria-label="参加前のよくある疑問">
+              <h3 class="entry-faq-title">申し込む前の気になる疑問</h3>
+              <details>
+                <summary>
+                  1人での参加でも大丈夫ですか？（当日のチーム編成の流れ）
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  はい、1人での参加も大歓迎です！例年多くの参加者がおひとりで参加しています。初日（1/29）の基調講演と世界共通テーマ発表のあとに行うアイデアソンで、作ってみたいアイデアや希望の役割を共有し、運営のサポートのもとでその場に集まった仲間とチームを組みます。
+                </p>
+              </details>
+              <details>
+                <summary>
+                  プログラミング未経験・学生・デザイナー・サウンド・企画担当も参加できますか？
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  はい、大歓迎です！高校生・大学生・専門学生はもちろん、プログラミング未経験の方や、イラスト・3D・UIデザイン・BGM/効果音・企画やシナリオ担当の方もチームに欠かせない存在です。Unity / Godot / Unreal Engine など使用ツールも自由で、アナログゲーム制作も可能です。
+                </p>
+              </details>
+              <details>
+                <summary>
+                  当日の持ち物・事前準備は何が必要ですか？
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  ノートパソコンと電源アダプタ（お持ちであればマウスやイヤホンも）をご持参ください。事前に使用するゲームエンジンや制作ツールのインストールと基本操作の確認、そして下記のconnpassページからの参加申込を済ませておくと当日スムーズです。
+                </p>
+              </details>
+            </div>
             <a
               class="button button-lime"
               href="https://hirouni.connpass.com/event/408904/"
@@ -1209,11 +1263,10 @@ const eventData = {
       の登録商標です。
     </p>
     </div>
-    <a class="mobile-entry" href="#entry" aria-label="今すぐ参加申込！">
-      <span class="mobile-entry-art" aria-hidden="true">
-        <span>参</span>
-        <span>加</span>
-      </span>
+    <a class="mobile-entry" href="#entry" aria-label="参加エントリーはこちら（無料）">
+      <i class="fa-solid fa-paper-plane mobile-entry-icon" aria-hidden="true"></i>
+      <span class="mobile-entry-label">参加エントリーはこちら（無料）</span>
+      <i class="fa-solid fa-arrow-down mobile-entry-arrow" aria-hidden="true"></i>
     </a>
     <script src="../scripts/ggj27-display.js"></script>
     <script src="../scripts/ggj27-navigation.js"></script>

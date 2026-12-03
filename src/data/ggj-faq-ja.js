@@ -10,16 +10,22 @@ export default [
   },
   {
     id: "faq-beginner",
-    question: "ゲームをつくったことがなくても大丈夫？",
-    answer: `<p>「ゲームをつくってみたい」があれば大歓迎。絵、音楽、企画、シナリオなど、<strong>プログラミング以外にも、いろんな関わり方があります。</strong></p>
+    question: "ゲームをつくったことがなくても大丈夫？（デザイナー・サウンド・企画・学生も参加できる？）",
+    answer: `<p>「ゲームをつくってみたい」があれば大歓迎！<strong>プログラミング未経験の方や高校生・大学生・専門学生はもちろん、絵（イラスト・3D・UI）、音楽（BGM・SE）、企画、シナリオなど、いろんな役割で参加できます。</strong></p>
 <p>雰囲気を知りたい人は、<strong>ゲームジャム高梁のコミュニティ動画も見てみてください。</strong>事前勉強会やイベントの様子をのぞいてみよう。<br><a class="text-link" href="https://www.youtube.com/@gjtakahashi" target="_blank" rel="noopener noreferrer">ゲームジャム高梁の動画を見る
   ↗<span class="sr-only">（新しいタブで開きます）</span></a><br><a class="text-link" href="https://gjtakahashi.okayamaunity.com/" target="_blank" rel="noopener noreferrer">ゲームジャム高梁のサイトを見る
   ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>`,
   },
   {
     id: "faq-solo",
-    question: "ひとりで行っても大丈夫？",
-    answer: `<p><strong>ひとりでの参加も大歓迎。</strong>その場で出会う人とアイデアを話すのも、ゲームジャムの楽しみのひとつ。まずは試作品を作ってから、みんなでゲームを作っていきます。</p>`,
+    question: "ひとりで行っても大丈夫？（当日のチーム編成の流れ）",
+    answer: `<p><strong>ひとりでの参加も大歓迎です！例年多くの参加者がおひとりで参加しています。</strong></p>
+<p>初日の基調講演・テーマ発表のあとに行うアイデアソンで、作ってみたいアイデアや希望の役割（プログラム・アート・サウンド・企画など）を共有し、運営のサポートのもとでその場でチームを編成します。まずは小さな試作品を作ってから、仲間と一緒にゲームに仕上げていきます。</p>`,
+  },
+  {
+    id: "faq-tools",
+    question: "使用するツールやゲームエンジンに指定はありますか？",
+    answer: `<p><strong>使用ツール・ゲームエンジンは自由です！</strong>Unity、Godot Engine、Unreal Engine、RPGツクール、Web技術（HTML5/JavaScript）、イラスト・DTMソフトなど、普段使っているものや挑戦してみたいツールを自由にお使いいただけます。ボードゲームなどのアナログ制作も歓迎です。</p>`,
   },
   {
     question: "見学に行ってもよいですか？",
@@ -59,8 +65,8 @@ export default [
   ↗<span class="sr-only">（新しいタブで開きます）</span></a><br><br>会場までの経路や参加にあたって必要な配慮については、事前に<a href="https://hirouni.connpass.com/event/408904/inquiry/" target="_blank" rel="noopener noreferrer">運営へお問い合わせください<span class="sr-only">（新しいタブで開きます）</span></a>。</p>`,
   },
   {
-    question: "何を持っていけばいい？",
-    answer: `<p>いつも使っているパソコンと電源、制作ツールを持ってきてください。マウスや休憩グッズもお忘れなく。</p>`,
+    question: "何を持っていけばいい？（当日の持ち物・事前準備）",
+    answer: `<p><strong>必須：</strong>いつも使っているノートパソコンと電源アダプタ（延長コードがあると安心です）。</p><p><strong>推奨・事前準備：</strong>マウス、イヤホン・ヘッドホン、休憩グッズなど。また、Unity・Godot・Unreal Engine など使用予定のゲームエンジンや制作ツールは事前にインストールし、少し触っておくと当日スムーズに開発を始められます。</p>`,
   },
   {
     question: "高校生・未成年でも参加できる？",

@@ -1,0 +1,168 @@
+---
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<aside
+  class:list={["ggj-notice-banner", { "is-compact": compact }]}
+  aria-label="Global Game Jam 2027 瀬戸内会場 in 広島 開催・参加者募集中"
+>
+  <div class="ggj-notice-body">
+    <div class="ggj-notice-badges">
+      <span class="ggj-notice-badge">参加者募集中</span>
+      <span class="ggj-notice-subbadge">参加無料・初心者歓迎</span>
+    </div>
+    <p class="ggj-notice-title">
+      Global Game Jam 2027 瀬戸内会場 in 広島 開催！
+    </p>
+    <p class="ggj-notice-meta">
+      <span>
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        2027年1月29日(金)〜31日(日)
+      </span>
+      <span>
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+        広島工業大学 五日市キャンパス
+      </span>
+    </p>
+    <p class="ggj-notice-desc">
+      48時間で仲間とゲームをつくる世界最大級のゲーム制作イベント。Unity・Godot・Unreal Engineなど使用ツール自由、学生・非エンジニア・1人参加も大歓迎！
+    </p>
+  </div>
+  <div class="ggj-notice-action">
+    <a href="/ggj/" class="ggj-notice-cta">
+      特設サイト・参加申込はこちら
+      <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+    </a>
+  </div>
+</aside>
+
+<style>
+  .ggj-notice-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin: -1.25rem 0 3rem;
+    padding: 1.4rem 1.75rem;
+    background: linear-gradient(135deg, #fff5f8 0%, #f0f6fe 100%);
+    border: 2px solid #f2c6d8;
+    border-left: 6px solid #b30b54;
+    border-radius: 12px;
+    box-shadow: 0 6px 20px rgba(179, 11, 84, 0.08);
+  }
+
+  .ggj-notice-body {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ggj-notice-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .ggj-notice-badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #b30b54;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+
+  .ggj-notice-subbadge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: #e3f0fb;
+    color: #12567f;
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ggj-notice-title {
+    margin: 0 0 0.35rem;
+    color: #1e293b;
+    font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+    font-weight: 800;
+    line-height: 1.35;
+  }
+
+  .ggj-notice-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.15rem;
+    margin: 0 0 0.45rem;
+    color: #334155;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .ggj-notice-meta i {
+    color: #b30b54;
+    margin-right: 0.25rem;
+  }
+
+  .ggj-notice-desc {
+    margin: 0;
+    color: #475569;
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .ggj-notice-action {
+    flex: none;
+  }
+
+  .ggj-notice-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    background: #b30b54;
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(179, 11, 84, 0.25);
+    transition:
+      transform 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .ggj-notice-cta:hover {
+    background: #8f0843;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(179, 11, 84, 0.35);
+    text-decoration: none;
+  }
+
+  @media (max-width: 768px) {
+    .ggj-notice-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 1rem;
+      margin: -1.25rem 0 2.5rem;
+      padding: 1.15rem 1.1rem;
+    }
+
+    .ggj-notice-cta {
+      width: 100%;
+    }
+  }
+</style>

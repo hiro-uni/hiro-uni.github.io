@@ -46,10 +46,11 @@ const eventData = {
   "@context": "https://schema.org",
   "@type": "Event",
   "@id": "https://hiro-uni.github.io/ggj/en/#event",
-  name: "Global Game Jam 2027 Hiroshima (Setouchi Site)",
+  name: "Global Game Jam 2027 in Hiroshima, Japan (Setouchi Site)",
   description:
-    "A 48-hour game-making event for international residents, students, beginners, and creators in Hiroshima. Make a game from scratch around a shared global theme at Hiroshima Institute of Technology. Free admission, with on-site English support.",
+    "An English-friendly 48-hour game-making event in Hiroshima, Japan (Jan 29–31, 2027 at Hiroshima Institute of Technology). International students & residents in Japan, beginners, and solo creators welcome. Free admission, any game engine/tool allowed.",
   url: "https://hiro-uni.github.io/ggj/en/",
+  doorTime: "2027-01-29T16:30:00+09:00",
   startDate: "2027-01-29T17:00:00+09:00",
   endDate: "2027-01-31T19:00:00+09:00",
   eventStatus: "https://schema.org/EventScheduled",
@@ -57,6 +58,7 @@ const eventData = {
   location: {
     "@type": "Place",
     name: "HIT Innovation Lab, Room 418, 4F, New Building 4, Hiroshima Institute of Technology, Itsukaichi Campus",
+    sameAs: "https://maps.app.goo.gl/nL7KeJcypyKS8SRK9",
     address: {
       "@type": "PostalAddress",
       streetAddress: "2-1-1 Miyake, New Building 4, 4F Room 418",
@@ -67,9 +69,12 @@ const eventData = {
     },
   },
   image: [
+    "https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg",
     "https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima-1024.webp",
+    new URL(setouchiLogo.src, "https://hiro-uni.github.io").href,
   ],
   isAccessibleForFree: true,
+  maximumAttendeeCapacity: 30,
   performer: {
     "@type": "Person",
     name: "Shinji Yamane",
@@ -80,6 +85,7 @@ const eventData = {
     priceCurrency: "JPY",
     url: "https://hirouni.connpass.com/event/408904/",
     validFrom: "2026-10-30T12:31:00+09:00",
+    validThrough: "2027-01-31T19:00:00+09:00",
     availability: "https://schema.org/InStock",
   },
   organizer: [
@@ -104,11 +110,11 @@ const eventData = {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>
-      Global Game Jam 2027 Hiroshima (Setouchi Site) | 48-Hour Game-Making Event
+      Global Game Jam 2027 in Hiroshima, Japan (Jan 29–31) | English-Friendly Game Jam
     </title>
     <meta
       name="description"
-      content="Make a game in 48 hours in Hiroshima—open to international residents, exchange students, beginners, and solo creators. Jan 29–31, 2027 at Hiroshima Institute of Technology. Free admission, ages 15+, with on-site English support."
+      content="Join Global Game Jam 2027 in Hiroshima, Japan (Jan 29–31). English-friendly 48-hour event—international students & residents welcome! Free via connpass."
     />
     <link rel="canonical" href="https://hiro-uni.github.io/ggj/en/" />
     <link
@@ -130,11 +136,11 @@ const eventData = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       property="og:title"
-      content="GGJ 2027 Hiroshima (Setouchi Site) | 48 Hours to Make Games Together"
+      content="GGJ 2027 in Hiroshima, Japan (Jan 29–31) | English-Friendly Site"
     />
     <meta
       property="og:description"
-      content="Join local and international creators in Hiroshima for a 48-hour game jam. Jan 29–31, 2027 at Hiroshima Institute of Technology. Free entry, English support available."
+      content="48-hour game-making event in Hiroshima, Japan. International students & residents welcome, on-site English support, free admission. Register via connpass."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hiro-uni.github.io/ggj/en/" />
@@ -143,23 +149,23 @@ const eventData = {
     <meta property="og:locale:alternate" content="ja_JP" />
     <meta
       property="og:image"
-      content={new URL(setouchiLogo.src, "https://hiro-uni.github.io").href}
+      content="https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg"
     />
-    <meta property="og:image:alt" content="Global Game Jam Setouchi logo" />
+    <meta property="og:image:alt" content="Participants making games at Global Game Jam Hiroshima, Japan" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="GGJ 2027 Hiroshima (Setouchi Site) | 48 Hours to Make Games Together"
+      content="GGJ 2027 in Hiroshima, Japan (Jan 29–31) | English-Friendly Site"
     />
     <meta
       name="twitter:description"
-      content="Join local and international creators in Hiroshima for a 48-hour game jam. Jan 29–31, 2027 at Hiroshima Institute of Technology. Free entry, English support available."
+      content="48-hour game-making event in Hiroshima, Japan. International students & residents welcome, on-site English support, free admission. Register via connpass."
     />
     <meta
       name="twitter:image"
-      content={new URL(setouchiLogo.src, "https://hiro-uni.github.io").href}
+      content="https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg"
     />
-    <meta name="twitter:image:alt" content="Global Game Jam Setouchi logo" />
+    <meta name="twitter:image:alt" content="Participants making games at Global Game Jam Hiroshima, Japan" />
 
     <link
       rel="stylesheet"
@@ -634,11 +640,11 @@ const eventData = {
         </div>
         <div class="welcome-grid">
           <article>
-            <h3>First-Time Game Makers</h3>
+            <h3>First-Time Game Makers &amp; Any Engine</h3>
             <p>
-              Whether you’ve just opened Unity, Unreal Engine, or Godot—or
-              haven’t tried any engine yet—get hands-on, experiment, and
-              experience the thrill of bringing a playable idea to life.
+              All tools and engines are welcome—Unity, Godot, Unreal Engine, or
+              even analog prototyping! Whether you’re just starting out or
+              experienced, get hands-on and bring a playable idea to life.
             </p>
           </article>
           <article>
@@ -744,6 +750,16 @@ const eventData = {
                 <span class="eligibility-note">
                   Food/drinks for the Sunday release party are shared
                   (split-bill) among attendees who join.
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt>Tools &amp; Engines</dt>
+              <dd>
+                <strong>Any tool welcome (Unity, Godot, Unreal Engine, etc.)</strong>
+                <span>
+                  Both digital games on any engine and analog/board games are
+                  welcome.
                 </span>
               </dd>
             </div>
@@ -1131,6 +1147,54 @@ const eventData = {
               </li>
             </ol>
             <GgjCarouselControls trackId="entry-cards" count={3} en />
+            <div class="entry-faq" aria-label="Quick pre-registration questions">
+              <h3 class="entry-faq-title">Quick Questions Before You Register</h3>
+              <details>
+                <summary>
+                  Can I join solo? How does team formation work?
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  Yes! Most participants come on their own. After the theme
+                  reveal on Day 1 (Jan 29), we run an ideathon where everyone
+                  shares ideas and preferred roles, and staff help match
+                  participants into teams on the spot.
+                </p>
+              </details>
+              <details>
+                <summary>
+                  Can non-programmers, students, artists, sound creators, or designers join?
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  Absolutely! Students (ages 15+), beginners with zero coding
+                  experience, illustrators, 3D modelers, sound/music creators,
+                  and game designers are all welcome. You can use any engine or
+                  tool (Unity, Godot, Unreal Engine, or tabletop/analog).
+                </p>
+              </details>
+              <details>
+                <summary>
+                  What should I bring and prepare beforehand?
+                  <span class="entry-faq-toggle" aria-hidden="true">
+                    <i class="fa-solid fa-plus"></i>
+                    <i class="fa-solid fa-minus"></i>
+                  </span>
+                </summary>
+                <p>
+                  Bring your laptop and power adapter (plus a mouse and
+                  headphones if you have them). Before arriving, install any
+                  game engine or creative tools you plan to use and complete your
+                  free registration on connpass below.
+                </p>
+              </details>
+            </div>
             <a
               class="button button-lime"
               href="https://hirouni.connpass.com/event/408904/"
@@ -1576,11 +1640,10 @@ const eventData = {
         .
       </p>
     </div>
-    <a class="mobile-entry" href="#entry" aria-label="Register now!">
-      <span class="mobile-entry-art" aria-hidden="true">
-        <span>JOIN</span>
-        <span>NOW</span>
-      </span>
+    <a class="mobile-entry" href="#entry" aria-label="Register Now (Free)">
+      <i class="fa-solid fa-paper-plane mobile-entry-icon" aria-hidden="true"></i>
+      <span class="mobile-entry-label">Register Now (Free)</span>
+      <i class="fa-solid fa-arrow-down mobile-entry-arrow" aria-hidden="true"></i>
     </a>
     <script src="../../scripts/ggj27-display.js"></script>
     <script src="../../scripts/ggj27-navigation.js"></script>

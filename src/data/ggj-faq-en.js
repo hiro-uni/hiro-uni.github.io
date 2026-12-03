@@ -42,10 +42,18 @@ export default [
   },
   {
     id: "faq-solo",
-    question: "Is it okay to come by myself?",
+    question: "Is it okay to come by myself? (How does team formation work?)",
     answer: `<p><strong>Solo participants are very welcome!</strong> Most people arrive without a
-  team—brainstorming with people you meet on Day 1 and turning a quick sketch or prototype into a
-  real team game is half the magic of a jam.</p>`,
+  team. After the global keynote and theme reveal on Day 1, we hold an ideathon where everyone
+  shares ideas and preferred roles (coding, art, sound, design, etc.), and organizers help match
+  everyone into teams on the spot.</p>`,
+  },
+  {
+    id: "faq-tools",
+    question: "Are there any restrictions on game engines or tools?",
+    answer: `<p><strong>No—you are free to use any engine or tool you like!</strong> Unity, Godot, Unreal
+  Engine, custom web frameworks, illustration/DAW software, or physical board-game materials are all
+  welcome.</p>`,
   },
   {
     question: "Can I visit and observe the event?",
@@ -98,9 +106,10 @@ export default [
   the organizers in advance<span class="sr-only"> (opens in a new tab)</span></a>.</p>`,
   },
   {
-    question: "What should I bring?",
-    answer: `<p>Bring your usual laptop, power adapter/charger, and any tools or software you want to use. Don’t
-  forget a mouse, headphones, and comfort items for breaks!</p>`,
+    question: "What should I bring and prepare beforehand?",
+    answer: `<p>Bring your usual laptop, power adapter/charger, mouse, headphones, and comfort items for
+  breaks. Before arriving, please install any game engines or creative tools you plan to use
+  (Unity, Godot, Unreal Engine, etc.) so you can jump straight into making games.</p>`,
   },
   {
     question: "Can high school students or minors (ages 15–17) join?",
