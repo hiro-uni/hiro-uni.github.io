@@ -293,7 +293,7 @@ main{min-width:0}
   .ggj-card-carousel > .ggj-card-track {
     grid-template-columns: none;
     grid-auto-flow: column;
-    grid-auto-columns: 80%;
+    grid-auto-columns: calc(100% - 1.25rem);
     gap: 1rem;
     margin-inline: -1.5rem;
     padding-inline: 1.5rem;
