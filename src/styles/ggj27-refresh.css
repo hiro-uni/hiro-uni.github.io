@@ -1089,7 +1089,7 @@ figcaption {
 }
 .community-supporters-list {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.8rem;
 }
 .community-supporters-list li {
@@ -1121,6 +1121,13 @@ figcaption {
   background: #e8f5ff;
   color: #479fe8;
   font-size: 1.15rem;
+}
+.community-supporter-link .supporter-logo {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 8px;
 }
 .community-supporter-link > span:not(.sr-only) {
   flex: 1;

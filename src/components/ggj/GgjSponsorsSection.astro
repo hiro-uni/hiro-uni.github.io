@@ -12,14 +12,18 @@ const newTabSr = isEn ? " (opens in a new tab)" : "（新しいタブで開き�
 const communitySupporters = [
   {
     href: "https://okauni.jimdofree.com/",
-    icon: "fa-cube",
+    logo: "/ggj27/assets/okayama-unity.png",
+    logoWidth: 1024,
+    logoHeight: 1024,
     label: isEn
       ? "Okayama Unity Study Group (岡山Unity勉強会)"
       : "岡山Unity勉強会",
   },
   {
     href: "https://www.sanukigamen.com",
-    icon: "fa-gamepad",
+    logo: "/ggj27/assets/sanuki-gamen.jpg",
+    logoWidth: 554,
+    logoHeight: 554,
     label: isEn
       ? "Sanuki GameN (一般社団法人 讃岐GameN)"
       : "一般社団法人 讃岐GameN",
@@ -37,6 +41,11 @@ const communitySupporters = [
     label: isEn
       ? "Chugoku-Shikoku Game Jam Committee (中四国ゲームジャム実行委員会)"
       : "中四国ゲームジャム実行委員会",
+  },
+  {
+    href: "https://ue-hiroshima.connpass.com/",
+    icon: "fa-cube",
+    label: "Unreal Engine Meetup Hiroshima",
   },
 ];
 
@@ -188,10 +197,22 @@ const cooperationBenefits = isEn
             target="_blank"
             rel="noopener noreferrer"
           >
-            <i
-              class={`fa-solid ${item.icon} supporter-icon`}
-              aria-hidden="true"
-            ></i>
+            {item.logo ? (
+              <img
+                class="supporter-logo"
+                src={item.logo}
+                alt=""
+                width={item.logoWidth}
+                height={item.logoHeight}
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              <i
+                class={`fa-solid ${item.icon} supporter-icon`}
+                aria-hidden="true"
+              ></i>
+            )}
             <span>{item.label}</span>
             <i
               class="fa-solid fa-arrow-up-right-from-square"
