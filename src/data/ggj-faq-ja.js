@@ -38,7 +38,7 @@ export default [
   {
     question: "ボードゲームやアナログゲームもつくれますか？",
     answer: `<p><strong>もちろんつくれます！大歓迎です。</strong><br>Global Game
-  Jamではデジタルゲームだけでなく、ボードゲームやカードゲームなどのアナログ（ノンデジタル）ゲームの制作も公式に認められています。<br><br>プログラミングの知識がなくても、ルール設計やコンポーネント制作、テストプレイなど、自由な発想でゲームづくりを楽しめます。</p>`,
+  Jamではデジタルゲームだけでなく、ボードゲームやカードゲーム、マーダーミステリーなどのアナログ（ノンデジタル）ゲームの制作も公式に認められています。<br><br>プログラミングの知識がなくても、ルール設計やコンポーネント制作、テストプレイなど、自由な発想でゲームづくりを楽しめます。</p>`,
   },
   {
     id: "faq-selling-games",
@@ -47,7 +47,7 @@ export default [
 <p><strong>『RooTile』は、東京・奥多摩のGGJ 2023で生まれたボードゲーム。</strong>タイルを並べて花の根を水までつなぎます。チームはジャムのあとも改良を続け、Kickstarterで目標の5万円を超える57万3,309円の支援を集めました。<br><a class="text-link" href="https://www.kickstarter.com/projects/nekoten/rootile" target="_blank" rel="noopener noreferrer">『RooTile』のKickstarterを見る ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>
 <p><strong>『Terranova』は、東京を拠点とするチームの作品。</strong>GGJ 2019で作ったチャット画面の試作品『In Her Eyes』をもとに開発を続け、2022年にSteamで発売しました。<br><a class="text-link" href="https://store.steampowered.com/app/1728700/Terranova/" target="_blank" rel="noopener noreferrer">Steamで『Terranova』を見る ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>
 <p><strong>ゲームや自分たちで作った絵・音楽の著作権は、作った人に残ります。</strong>販売や支援募集の前に、チームで進め方を話し合って合意しておきましょう。外部の素材やライブラリを使っている場合は、販売版に入れて配布できるか、利用条件を確認してください。</p>
-<p>GGJ 2026からは、自分たちが持つ権利の範囲で、提出版をほかの人がどう使えるか（ライセンス）をチームで決められます。提出するときは、その版を公式サイトに掲載する許可を、期限を設けずにGGJに与えます。ソースコードをGGJに提出するかは任意です。使ったライブラリなどの条件でコードの公開が必要な場合は、その条件に従ってください。<br><a class="text-link" href="https://globalgamejam.org/policies" target="_blank" rel="noopener noreferrer">GGJ公式のコンテンツポリシー（英語） ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>`,
+<p>GGJ 2026からは、自分たちが持つ権利の範囲で、提出版をほかの人がどう使えるか（ライセンス）をチームで決められます。ジャム終了時にソースコードをGGJ公式Webサイトに提出するかも選べるようになりました。なお使ったライブラリなどの条件でコードの公開が必要な場合は、その条件に従ってください。またGGJ公式サイトにアップロードした、スクショやゲーム実行ファイル、説明文などについては、GGJ公式が二次利用する場合がありますのでご留意ください。<br><a class="text-link" href="https://globalgamejam.org/policies" target="_blank" rel="noopener noreferrer">GGJ公式のコンテンツポリシー（英語） ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>`,
   },
   {
     question: "AI (ChatGPT・Claude) は使えますか？",
