@@ -4,6 +4,7 @@
   --ink: #10265b;
   --blue: #1768e8;
   --lime: #ffd447;
+  --fa-width: auto;
   color: var(--ink);
   background: #fff;
   font-family:
@@ -225,6 +226,7 @@ body {
   height: 100px;
   display: grid;
   place-content: center;
+  justify-items: center;
   text-align: center;
   font-size: 0.67rem;
   font-weight: 900;
@@ -254,6 +256,7 @@ body {
 }
 .feature-strip i {
   display: block;
+  margin-inline: auto;
   color: #1e70ff;
   font-size: 1.7rem;
   margin-bottom: 0.5rem;
