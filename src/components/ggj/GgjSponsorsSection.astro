@@ -30,21 +30,21 @@ const communitySupporters = [
   },
   {
     href: "http://hsc2dx.sblo.jp",
-    icon: "fa-gear",
+    icon: "fa-solid fa-gamepad",
     label: isEn
       ? "Hiroshima Game Engine User Group (広島ゲームエンジンユーザーグループ)"
       : "広島ゲームエンジンユーザーグループ",
   },
   {
     href: "https://gamejam-westjp.wixsite.com/main",
-    icon: "fa-users",
+    icon: "fa-solid fa-dice-d20",
     label: isEn
       ? "Chugoku-Shikoku Game Jam Committee (中四国ゲームジャム実行委員会)"
       : "中四国ゲームジャム実行委員会",
   },
   {
     href: "https://ue-hiroshima.connpass.com/",
-    icon: "fa-cube",
+    icon: "fa-brands fa-unreal-engine",
     label: "Unreal Engine Meetup Hiroshima",
   },
 ];
@@ -209,7 +209,7 @@ const cooperationBenefits = isEn
               />
             ) : (
               <i
-                class={`fa-solid ${item.icon} supporter-icon`}
+                class={`${item.icon} supporter-icon`}
                 aria-hidden="true"
               ></i>
             )}
