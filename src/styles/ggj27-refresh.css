@@ -1694,14 +1694,15 @@ figcaption {
     grid-auto-flow: column;
     grid-auto-columns: calc(100% - 1.25rem);
     gap: 1rem;
-    margin-inline: -1.5rem;
-    padding-inline: 1.5rem;
-    scroll-padding-inline: 1.5rem;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
   }
   .ggj-card-track > * {
+    position: relative;
     scroll-snap-align: start;
     scroll-snap-stop: always;
   }
