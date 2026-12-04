@@ -1033,7 +1033,7 @@ html[lang="en"] .sponsor-caption strong {
   line-height: 1.75;
 }
 
-/* Mobile-first hero fit & sticky bottom CTA bar */
+/* Mobile-first hero fit */
 @media (max-width: 768px) {
   .landing-hero {
     min-height: 0;
@@ -1092,47 +1092,75 @@ html[lang="en"] .sponsor-caption strong {
   }
 }
 
-@media (max-width: 800px) {
-  .mobile-entry {
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    position: fixed;
-    z-index: 29;
-    inset: auto max(0.75rem, env(safe-area-inset-right))
-      max(0.75rem, env(safe-area-inset-bottom))
-      max(0.75rem, env(safe-area-inset-left));
-    width: auto;
-    height: auto;
-    min-height: 52px;
-    padding: 0.8rem 1.25rem;
-    border: 2px solid #fff;
-    border-radius: 999px;
-    background: #f75c53;
-    color: #fff;
-    font-size: 0.95rem;
-    font-weight: 800;
-    line-height: 1.25;
-    box-shadow: 0 8px 24px #10265b3d;
-    text-decoration: none;
+/* Periodic diagonal shine on the #entry connpass CTA button */
+.entry .entry-panel > .button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.entry .entry-panel > .button > span {
+  position: relative;
+  z-index: 1;
+}
+.entry .entry-panel > .button::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -45%;
+  width: 38%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.25) 35%,
+    rgba(255, 255, 255, 0.78) 50%,
+    rgba(255, 255, 255, 0.25) 65%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(0) skewX(-24deg);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry .entry-panel > .button {
+    animation: entry-cta-glow 3.6s ease-in-out infinite;
   }
-  .mobile-entry:hover {
-    background: #db4c46;
-    color: #fff;
+  .entry .entry-panel > .button::after {
+    animation: entry-cta-shine 3.6s ease-in-out infinite;
   }
-  .mobile-entry.is-bursting > * {
-    visibility: hidden;
-  }
-  .footer-shell {
-    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  .entry .entry-panel > .button:focus-visible {
+    animation: none;
   }
 }
-@media (max-width: 800px) and (max-height: 450px) {
-  .mobile-entry {
-    display: none !important;
+@keyframes entry-cta-shine {
+  0%,
+  58% {
+    transform: translateX(0) skewX(-24deg);
+    opacity: 0;
   }
-  .footer-shell {
-    padding-bottom: 0;
+  64% {
+    opacity: 1;
+  }
+  84% {
+    transform: translateX(480%) skewX(-24deg);
+    opacity: 0.95;
+  }
+  88%,
+  100% {
+    transform: translateX(480%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+@keyframes entry-cta-glow {
+  0%,
+  58%,
+  100% {
+    box-shadow: 0 5px 14px #f75c5340;
+  }
+  74% {
+    box-shadow:
+      0 8px 24px #f75c5385,
+      0 0 18px #ffd44775;
   }
 }

@@ -23,11 +23,6 @@ export default [
 <p>初日の基調講演・テーマ発表のあとに行うアイデアソンで、作ってみたいアイデアや希望の役割（プログラム・アート・サウンド・企画など）を共有し、運営のサポートのもとでその場でチームを編成します。まずは小さな試作品を作ってから、仲間と一緒にゲームに仕上げていきます。</p>`,
   },
   {
-    id: "faq-tools",
-    question: "使用するツールやゲームエンジンに指定はありますか？",
-    answer: `<p><strong>使用ツール・ゲームエンジンは自由です！</strong>Unity、Godot Engine、Unreal Engine、RPGツクール、Web技術（HTML5/JavaScript）、イラスト・DTMソフトなど、普段使っているものや挑戦してみたいツールを自由にお使いいただけます。ボードゲームなどのアナログ制作も歓迎です。</p>`,
-  },
-  {
     question: "見学に行ってもよいですか？",
     answer: `<p><strong>見学も大歓迎です！未成年の方もお越しいただけます。</strong><br>ゲーム開発の様子をお気軽に見に来てください。3日目に来ていただくと、テストプレイがお楽しみ頂けます。<br><br>connpassから「【見学】現地見学」チケットにお申し込みいただくと、山根信二さんによる解説も踏まえてご案内いたします。(参加アンケートは名前のみお書きいただき、他の項目はランダムにお書きください。)<br><a class="text-link" href="https://hirouni.connpass.com/event/408904/" target="_blank" rel="noopener noreferrer">connpassで申し込む ↗<span class="sr-only">（新しいタブで開きます）</span></a></p>`,
   },
