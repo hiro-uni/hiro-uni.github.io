@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { worldPlaces } from "./ggj27-world-places.js";
+import { worldPlaces } from "../data/ggj27/world-places.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";

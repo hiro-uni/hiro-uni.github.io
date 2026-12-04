@@ -1,0 +1,238 @@
+---
+import "../styles/ggj27-page.css";
+import "../styles/ggj27-sections.css";
+import "../styles/ggj27-refresh.css";
+import { Image } from "astro:assets";
+import hiroshimaLogo from "../assets/ggj27/ggj27_logo.png";
+import setouchiLogo from "../assets/ggj27/ggj_setouchi_logo.png";
+import GgjFooter from "../components/ggj/GgjFooter.astro";
+import { GGJ_HERO_IMAGE_URL, createEventJsonLd } from "../data/ggj27/event";
+
+interface Props {
+  lang: "ja" | "en";
+  title: string;
+  description: string;
+  ogTitle: string;
+  ogDescription: string;
+  ogImageAlt: string;
+  canonicalUrl: string;
+  preloadHeroFont?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  ogTitle,
+  ogDescription,
+  ogImageAlt,
+  canonicalUrl,
+  preloadHeroFont = false,
+} = Astro.props;
+
+const isEn = lang === "en";
+const eventData = createEventJsonLd(lang, setouchiLogo.src);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href="https://hiro-uni.github.io/ggj/"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://hiro-uni.github.io/ggj/en/"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://hiro-uni.github.io/ggj/"
+    />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta
+      property="og:site_name"
+      content={isEn ? "Hiroshima Unity Study Group" : "広島Unity勉強会"}
+    />
+    <meta property="og:locale" content={isEn ? "en_US" : "ja_JP"} />
+    <meta property="og:locale:alternate" content={isEn ? "ja_JP" : "en_US"} />
+    <meta property="og:image" content={GGJ_HERO_IMAGE_URL} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={GGJ_HERO_IMAGE_URL} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+
+    {preloadHeroFont && (
+      <link
+        rel="preload"
+        href="/ggj27/assets/mochiy-pop-one-hero.ttf"
+        as="font"
+        type="font/ttf"
+        crossorigin
+      />
+    )}
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify(eventData).replaceAll("<", "\\u003c")}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      {isEn ? "Skip to main content" : "本文へスキップ"}
+    </a>
+    <header class="site-header">
+      <a
+        class="refresh-brand"
+        href="#top"
+        aria-label={
+          isEn ? "GGJ 2027 Setouchi in Hiroshima top" : "GGJ 2027 瀬戸内 トップ"
+        }
+      >
+        {isEn ? (
+          <>
+            <Image
+              src={setouchiLogo}
+              alt=""
+              width="110"
+              height="60"
+              loading="eager"
+              class="refresh-brand-mark"
+            />
+            <span>
+              GGJ 2027<small>Setouchi in Hiroshima</small>
+            </span>
+          </>
+        ) : (
+          <Image
+            src={hiroshimaLogo}
+            alt="Global Game Jam 2027 瀬戸内会場 in 広島"
+            width="240"
+            height="74"
+            loading="eager"
+          />
+        )}
+      </a>
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-controls="main-nav"
+        aria-expanded="false"
+        aria-label={isEn ? "Open menu" : "メニューを開く"}
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <nav
+        id="main-nav"
+        aria-label={isEn ? "Main navigation" : "メインナビゲーション"}
+      >
+        {isEn ? (
+          <>
+            <a href="#about">About GGJ</a>
+            <a href="#schedule">Schedule</a>
+            <a href="#faq">FAQ</a>
+            <a href="#access">Access</a>
+            <a href="/ggj/" lang="ja" hreflang="ja">
+              日本語
+            </a>
+            <a class="nav-entry" href="#entry">
+              Register ↗
+            </a>
+          </>
+        ) : (
+          <>
+            <a href="#about">GGJとは</a>
+            <a href="#schedule">スケジュール</a>
+            <a href="#faq">FAQ</a>
+            <a href="/ggj/en/" lang="en" hreflang="en">
+              English
+            </a>
+            <a class="nav-entry" href="#entry">
+              参加登録する ↗
+            </a>
+          </>
+        )}
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <div class="countdown-link-area">
+      <a
+        class="countdown-banner"
+        aria-label={
+          isEn
+            ? "Open GGJ 2027 Countdown (opens in a new tab)"
+            : "GGJ 2027 カウントダウンを開く（新しいタブ）"
+        }
+        href="/ggj-countdown/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="countdown-banner-copy">
+          <strong>
+            GGJ 2027
+            <br />
+            {isEn ? "Countdown" : "カウントダウン"}
+          </strong>
+        </span>
+        <span class="countdown-banner-visual">
+          <img
+            src="/ggj27/assets/countdown-banner.jpg"
+            alt=""
+            width="1280"
+            height="556"
+            loading="lazy"
+            decoding="async"
+          />
+        </span>
+      </a>
+    </div>
+    <GgjFooter lang={lang} />
+    <a
+      class="mobile-entry"
+      href="#entry"
+      aria-label={isEn ? "Register now!" : "今すぐ参加申込！"}
+    >
+      <span class="mobile-entry-art" aria-hidden="true">
+        {isEn ? (
+          <>
+            <span>JOIN</span>
+            <span>NOW</span>
+          </>
+        ) : (
+          <>
+            <span>参</span>
+            <span>加</span>
+          </>
+        )}
+      </span>
+    </a>
+    <script src="../scripts/ggj27-navigation.js"></script>
+    <script src="../scripts/ggj27-world-globe.js"></script>
+  </body>
+</html>

@@ -2011,20 +2011,6 @@
 .character-name {
   overflow-wrap: anywhere;
 }
-.hero-countdown {
-  display: inline-block;
-  margin-top: 0.5rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.25rem;
-  background: #061f1ddb;
-  color: #fff;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.hero-countdown[hidden] {
-  display: none;
-}
 @media (max-height: 450px) {
   .mobile-entry {
     display: none;

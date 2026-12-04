@@ -1,0 +1,64 @@
+---
+import { Image } from "astro:assets";
+import unity from "../../assets/ggj27/unity.png";
+import gray from "../../assets/ggj27/gray.png";
+import godot from "../../assets/ggj27/godotten.png";
+
+interface Props {
+  engine: "unity" | "unreal" | "godot";
+  lang?: "ja" | "en";
+}
+
+const { engine, lang = "ja" } = Astro.props;
+const isEn = lang === "en";
+
+const config = {
+  unity: {
+    ariaLabel: isEn ? "UNITY character" : "UNITY キャラクター",
+    enginePrimary: "UNITY",
+    engineSecondary: undefined,
+    characterName: "Otori Kohaku / Unity-chan",
+    alt: "Otori Kohaku / Unity-chan",
+    image: unity,
+  },
+  unreal: {
+    ariaLabel: isEn ? "UNREAL ENGINE character" : "UNREAL ENGINE キャラクター",
+    enginePrimary: "UNREAL",
+    engineSecondary: "ENGINE",
+    characterName: "Nina Kuratsuki / Gray-chan",
+    alt: "Gray-chan",
+    image: gray,
+  },
+  godot: {
+    ariaLabel: isEn ? "GODOT character" : "GODOT キャラクター",
+    enginePrimary: "GODOT",
+    engineSecondary: "ENGINE",
+    characterName: "Godette / Godot-chan",
+    alt: "Godot-chan",
+    image: godot,
+  },
+}[engine];
+---
+
+<figure
+  class="character-showcase showcase-right"
+  data-engine={engine}
+  aria-label={config.ariaLabel}
+>
+  <figcaption>
+    <b class="character-engine">
+      {config.enginePrimary}
+      {config.engineSecondary && <span>{config.engineSecondary}</span>}
+    </b>
+    <span class="character-name">{config.characterName}</span>
+  </figcaption>
+  <Image
+    class="showcase-image"
+    src={config.image}
+    alt={config.alt}
+    width="520"
+    height="735"
+    loading="lazy"
+    decoding="async"
+  />
+</figure>

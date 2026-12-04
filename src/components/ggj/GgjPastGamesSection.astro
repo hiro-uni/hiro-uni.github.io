@@ -1,0 +1,128 @@
+---
+import GgjCarouselControls from "../GgjCarouselControls.astro";
+import { getPastGames } from "../../data/ggj27/past-games";
+
+interface Props {
+  lang: "ja" | "en";
+}
+
+const { lang } = Astro.props;
+const isEn = lang === "en";
+const pastGames = getPastGames(lang);
+const newTabSr = isEn ? " (opens in a new tab)" : "（新しいタブで開きます）";
+---
+
+<section
+  class="section jam-works"
+  id="games"
+  tabindex="-1"
+  aria-labelledby="games-title"
+>
+  <h2 id="games-title">
+    {isEn ? "Games Made in Hiroshima" : "過去の参加作品"}
+  </h2>
+  <p class="section-intro">
+    {isEn ? (
+      <>
+        The 2026 theme was{" "}
+        <strong>
+          <a href="https://www.youtube.com/watch?v=tStqPX_LQzg">“Mask”</a>
+        </strong>
+        .
+        <br />
+        One prompt, wildly different <strong>experiences</strong>. Here are a
+        few games created at the Hiroshima site.
+      </>
+    ) : (
+      <>
+        2026年のテーマは{" "}
+        <strong>
+          <a href="https://www.youtube.com/watch?v=tStqPX_LQzg">
+            『Mask(マスク/仮面)』
+          </a>
+        </strong>
+        <br />
+        同じテーマから違う <strong>体験</strong>{" "}
+        へ。広島会場で制作された作品をご紹介します。
+      </>
+    )}
+  </p>
+  <div class="ggj-card-carousel">
+    <div
+      class="jam-game-grid ggj-card-track"
+      id="game-cards"
+      role="group"
+      aria-labelledby="games-title"
+      tabindex="0"
+    >
+      {pastGames.map((game) => (
+        <article class="jam-game-card">
+          <div class="jam-game-image">
+            <img
+              src={`/ggj27/assets/${game.image}`}
+              alt={
+                isEn
+                  ? `Screenshot of ${game.title}`
+                  : `${game.title}のゲーム画面`
+              }
+              width="800"
+              height="450"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+          <div class="jam-game-body">
+            <p class="jam-game-genre">{game.genre}</p>
+            <h3>{game.title}</h3>
+            <p>{game.description}</p>
+            <a
+              class="text-link"
+              href={game.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isEn ? "Play & view project" : "遊んでみる"}{" "}
+              <span aria-hidden="true">↗</span>
+              <span class="sr-only">
+                {isEn
+                  ? `: ${game.title} (opens in a new tab)`
+                  : `：${game.title}（新しいタブで開きます）`}
+              </span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+    <GgjCarouselControls
+      trackId="game-cards"
+      count={pastGames.length}
+      en={isEn}
+    />
+  </div>
+  <div class="jam-works-footer">
+    <a
+      class="text-link"
+      href="https://globalgamejam.org/group/31042/games"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {isEn
+        ? "View all 6 games from Hiroshima 2026 ↗"
+        : "2026年広島会場の全6作品を見る ↗"}
+      <span class="sr-only">{newTabSr}</span>
+    </a>
+  </div>
+  <div class="jam-works-footer">
+    <a
+      class="text-link"
+      href="https://www.youtube.com/live/aVqY0quFrxA?si=b4bdlUl9X17nMRgT&t=397"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {isEn
+        ? "Watch the GGJ26 Setouchi Final Showcase on YouTube ↗"
+        : "YouTube で GGJ26瀬戸内 最終発表会を見る ↗"}
+      <span class="sr-only">{newTabSr}</span>
+    </a>
+  </div>
+</section>

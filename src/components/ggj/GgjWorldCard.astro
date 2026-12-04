@@ -1,0 +1,116 @@
+---
+import { worldPlaces } from "../../data/ggj27/world-places.js";
+
+interface Props {
+  lang: "ja" | "en";
+}
+
+const { lang } = Astro.props;
+const isEn = lang === "en";
+const firstPlace = worldPlaces[0];
+---
+
+<div
+  class="world-card"
+  aria-label={isEn ? "Global Game Jam around the world" : "世界のゲームジャム"}
+>
+  <h3>
+    {isEn ? (
+      <>
+        Around the World: <span>“Let’s Make Games!”</span>
+      </>
+    ) : (
+      <>
+        世界中で <span>「ゲームを作ろう！」</span>
+      </>
+    )}
+  </h3>
+  <div
+    class="world-stage"
+    role="group"
+    aria-label={isEn ? "Languages around the world" : "世界の言葉の地球儀"}
+  >
+    <button
+      type="button"
+      class="world-prev"
+      aria-label={isEn ? "Previous location" : "前の場所"}
+    >
+      ‹
+    </button>
+    <div class="world-scene">
+      <div class="world-canvas" aria-hidden="true"></div>
+      <div class="world-pin-label">
+        <p class="world-bubble" lang={firstPlace.lang}>
+          {firstPlace.phrase}
+        </p>
+        <span class="world-location">
+          {isEn ? firstPlace.locationEn : firstPlace.location}
+        </span>
+        <span class="world-pin" aria-hidden="true">
+          <i class="fa-solid fa-location-dot"></i>
+        </span>
+      </div>
+      <i
+        class="fa-solid fa-earth-asia world-globe world-fallback"
+        aria-hidden="true"
+      ></i>
+    </div>
+    <button
+      type="button"
+      class="world-next"
+      aria-label={isEn ? "Next location" : "次の場所"}
+    >
+      ›
+    </button>
+    <p class="world-swipe-hint">
+      <i class="fa-solid fa-hand-pointer" aria-hidden="true"></i>
+      {isEn ? "Swipe left or right" : "左右にスワイプ"}
+    </p>
+  </div>
+  <div class="world-stats">
+    <div>
+      <i class="fa-solid fa-users" aria-hidden="true"></i>
+      <div>
+        <span>{isEn ? "Countries" : "参加国"}</span>
+        <strong>
+          94
+          {!isEn && (
+            <>
+              {" "}
+              <small>か国</small>
+            </>
+          )}
+        </strong>
+      </div>
+    </div>
+    <div>
+      <i class="fa-solid fa-gamepad" aria-hidden="true"></i>
+      <div>
+        <span>{isEn ? "Games Made" : "制作されたゲーム"}</span>
+        <strong>
+          {isEn ? "9,874" : "9874"}
+          {!isEn && (
+            <>
+              {" "}
+              <small>個</small>
+            </>
+          )}
+        </strong>
+      </div>
+    </div>
+    <div>
+      <i class="fa-regular fa-clock" aria-hidden="true"></i>
+      <div>
+        <span>{isEn ? "Duration" : "開発時間"}</span>
+        <strong>
+          48 <small>{isEn ? "hrs" : "時間"}</small>
+        </strong>
+      </div>
+    </div>
+  </div>
+  <p class="world-stats-note">
+    {isEn
+      ? "Source: Official 2026 GGJ Global Report"
+      : "引用 : 2026年 GGJ公式レポート より"}
+  </p>
+</div>

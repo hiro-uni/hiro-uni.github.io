@@ -1,0 +1,289 @@
+---
+import { GGJ_CONNPASS_INQUIRY_URL } from "../../data/ggj27/event";
+
+interface Props {
+  lang: "ja" | "en";
+}
+
+const { lang } = Astro.props;
+const isEn = lang === "en";
+const newTabSr = isEn ? " (opens in a new tab)" : "（新しいタブで開きます）";
+
+const communitySupporters = [
+  {
+    href: "https://okauni.jimdofree.com/",
+    icon: "fa-cube",
+    label: isEn
+      ? "Okayama Unity Study Group (岡山Unity勉強会)"
+      : "岡山Unity勉強会",
+  },
+  {
+    href: "https://www.sanukigamen.com",
+    icon: "fa-gamepad",
+    label: isEn
+      ? "Sanuki GameN (一般社団法人 讃岐GameN)"
+      : "一般社団法人 讃岐GameN",
+  },
+  {
+    href: "http://hsc2dx.sblo.jp",
+    icon: "fa-gear",
+    label: isEn
+      ? "Hiroshima Game Engine User Group (広島ゲームエンジンユーザーグループ)"
+      : "広島ゲームエンジンユーザーグループ",
+  },
+  {
+    href: "https://gamejam-westjp.wixsite.com/main",
+    icon: "fa-users",
+    label: isEn
+      ? "Chugoku-Shikoku Game Jam Committee (中四国ゲームジャム実行委員会)"
+      : "中四国ゲームジャム実行委員会",
+  },
+];
+
+const cooperationOptions = isEn
+  ? [
+      {
+        icon: "fa-user-group",
+        title: "Creators & Engineers",
+        body: "Join as a mentor or collaborator to encourage participants and share advice.",
+      },
+      {
+        icon: "fa-gift",
+        title: "Food, Drinks & Swag",
+        body: "Coffee-break snacks, drinks, or novelties to keep our jammers energized.",
+      },
+      {
+        icon: "fa-champagne-glasses",
+        title: "Release Party Supporter",
+        body: "Support or join our post-jam social gathering after Sunday’s showcase.",
+      },
+    ]
+  : [
+      {
+        icon: "fa-user-group",
+        title: "クリエイター・技術者さまのご参加",
+        body: "参加者へのアドバイスや交流を通じて、ゲームづくりを支えてくださる方。",
+      },
+      {
+        icon: "fa-gift",
+        title: "フード、ドリンク、ノベルティ提供",
+        body: "制作に取り組む参加者を応援する、コーヒーブレイクやグッズのご提供。",
+      },
+      {
+        icon: "fa-champagne-glasses",
+        title: "リリースパーティ サポーター",
+        body: "開発終了後の開発者交流会へのご支援、およびご参加。",
+      },
+    ];
+
+const cooperationBenefits = isEn
+  ? [
+      { icon: "fa-file-lines", label: "Distributing your flyers or handouts" },
+      { icon: "fa-bullhorn", label: "Social media shout-outs" },
+      { icon: "fa-microphone", label: "Announcements during the event" },
+    ]
+  : [
+      { icon: "fa-file-lines", label: "お預かりしたチラシ・頒布物の配布" },
+      { icon: "fa-bullhorn", label: "SNSでの告知" },
+      { icon: "fa-microphone", label: "イベント内でのご紹介" },
+    ];
+---
+
+<section
+  class="section px-6 py-16 md:py-24 sponsors"
+  id="sponsors"
+  tabindex="-1"
+  aria-labelledby="sponsors-title"
+>
+  <div class="sponsor-overview">
+    <div class="sponsor-heading">
+      <h2 id="sponsors-title">
+        {isEn
+          ? "Supporters of Setouchi in Hiroshima"
+          : "瀬戸内会場 in 広島 のサポーターの皆様"}
+      </h2>
+    </div>
+    <div class="sponsor-list" aria-label={isEn ? "Event sponsors" : "通常協賛"}>
+      <a
+        class="sponsor-link"
+        href="https://www.lemonte.net/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="/ggj27/assets/lemon-petit-game.png"
+          alt=""
+          width="800"
+          height="200"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sponsor-caption">
+          <strong>
+            {isEn
+              ? "Lemon Petit Game-ya (れもんプチゲーム屋)"
+              : "れもんプチゲーム屋"}
+          </strong>
+          <span>
+            {isEn ? "Official Website" : "公式サイト"}{" "}
+            <i
+              class="fa-solid fa-arrow-up-right-from-square"
+              aria-hidden="true"
+            ></i>
+          </span>
+        </span>
+        <span class="sr-only">{newTabSr}</span>
+      </a>
+      <a
+        class="sponsor-link"
+        href="https://x.com/ktake20jp"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <img
+          src="/ggj27/assets/jimucho.svg"
+          alt=""
+          width="800"
+          height="200"
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="sponsor-caption">
+          <strong>
+            {isEn ? (
+              <>
+                Jimucho
+                <br />@ Roblox Engineer (じむちょ)
+              </>
+            ) : (
+              <>
+                じむちょ
+                <br />
+                ＠Robloxエンジニア
+              </>
+            )}
+          </strong>
+          <span>
+            {isEn ? "Official X Account" : "公式アカウント"}{" "}
+            <i
+              class="fa-solid fa-arrow-up-right-from-square"
+              aria-hidden="true"
+            ></i>
+          </span>
+        </span>
+        <span class="sr-only">{newTabSr}</span>
+      </a>
+    </div>
+  </div>
+  <div class="community-supporters">
+    <h3 class="community-supporters-title">
+      {isEn ? "Community Supporters" : "コミュニティサポーター"}
+    </h3>
+    <ul class="community-supporters-list" role="list">
+      {communitySupporters.map((item) => (
+        <li>
+          <a
+            class="community-supporter-link"
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <i
+              class={`fa-solid ${item.icon} supporter-icon`}
+              aria-hidden="true"
+            ></i>
+            <span>{item.label}</span>
+            <i
+              class="fa-solid fa-arrow-up-right-from-square"
+              aria-hidden="true"
+            ></i>
+            <span class="sr-only">{newTabSr}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <div class="sponsor-cooperation-footer">
+    <div class="sponsor-cooperation-content">
+      <h3>
+        {isEn
+          ? "Help us support game creators in Hiroshima!"
+          : "ゲームづくりの挑戦を、一緒に支えてください！"}
+      </h3>
+      <p class="sponsor-cooperation-intro">
+        {isEn ? (
+          <>
+            <strong>This event is entirely volunteer-run.</strong> We warmly
+            welcome support of all kinds—mentoring, refreshments, or sharing
+            your experience—to foster an open, creative space in Hiroshima.
+          </>
+        ) : (
+          <>
+            <strong>本イベントは手弁当で開催しています。</strong>
+            広島で参加者が技術交流＆創作に打ち込める場を作るため、みなさまの経験や差し入れなど、さまざまな形でのご支援をお願いいたします。
+          </>
+        )}
+      </p>
+      <ul class="sponsor-cooperation-options" role="list">
+        {cooperationOptions.map((option) => (
+          <li>
+            <i class={`fa-solid ${option.icon}`} aria-hidden="true"></i>
+            <div>
+              <strong>{option.title}</strong>
+              <span>{option.body}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div class="sponsor-cooperation-benefits">
+        <h4>
+          {isEn
+            ? "In return, we are happy to thank supporters during the event through:"
+            : "ご協力頂いた方には、イベント内で以下などのお礼をいたします。"}
+        </h4>
+        <ul role="list">
+          {cooperationBenefits.map((benefit) => (
+            <li>
+              <i class={`fa-solid ${benefit.icon}`} aria-hidden="true"></i>
+              <span>{benefit.label}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="sponsor-cooperation-action">
+      <img
+        class="sponsor-cooperation-photo"
+        src="/ggj27/assets/jam/hero-hiroshima-1024.webp"
+        alt={
+          isEn
+            ? "Participants creating games together at the Hiroshima venue"
+            : "広島会場で参加者が一緒にゲーム制作をする様子"
+        }
+        width="1024"
+        height="768"
+        loading="lazy"
+      />
+      <a
+        class="button button-outline sponsor-cooperation"
+        href={GGJ_CONNPASS_INQUIRY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="button-label">
+          <i class="fa-solid fa-handshake" aria-hidden="true"></i>
+          {isEn ? "Supporter & Sponsor Inquiries" : "サポーター協力のお問合せ"}
+        </span>
+        <span class="button-arrow" aria-hidden="true">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </span>
+        <span class="sr-only">{newTabSr}</span>
+      </a>
+      <p class="note" id="sponsor-form-status">
+        {isEn
+          ? "Inquiries in English or Japanese are welcome. We reply within 3 business days."
+          : "3営業日以内にご連絡いたします。お気軽にお問い合わせください。"}
+      </p>
+    </div>
+  </div>
+</section>
