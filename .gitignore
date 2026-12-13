@@ -17,6 +17,9 @@ pnpm-debug.log*
 .env
 .env.production
 
+# certificate issuance output (contains signed URLs)
+.cert-output/
+
 # macOS-specific files
 .DS_Store
 

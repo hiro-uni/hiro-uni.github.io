@@ -1,0 +1,802 @@
+---
+import { CERT_PAGE_PATH } from "../../../lib/ggj27/cert-shared.mjs";
+import {
+  loadCertificatesFile,
+  resolveCertSigningConfig,
+} from "../../../lib/ggj27/cert-server.mjs";
+
+const rootDir = process.cwd();
+const { event } = loadCertificatesFile(rootDir);
+const signing = await resolveCertSigningConfig({
+  rootDir,
+  allowDevFallback: true,
+});
+
+const certConfig = {
+  keyStatus: signing.status,
+  publicKeyJwk: signing.publicJwk,
+  certPath: CERT_PAGE_PATH,
+  eventTitleJa: event.titleJa,
+  eventTitleEn: event.titleEn,
+  datesJa: event.datesJa,
+  datesEn: event.datesEn,
+  venueJa: event.venueJa,
+  issuerJa: event.issuerJa,
+};
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>完走証明書 | {event.titleJa}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="toolbar no-print" aria-label="証明書操作パネル">
+        <div class="toolbar-inner">
+          <div class="status-banner" id="status-banner" data-state="verifying">
+            <span class="status-badge" id="status-badge">
+              検証中...
+            </span>
+            <p class="status-message" id="status-message">
+              電子署名を確認しています...
+            </p>
+          </div>
+          <div class="toolbar-actions">
+            <button
+              type="button"
+              id="copy-url-btn"
+              class="btn btn-secondary"
+              hidden
+            >
+              検証URLをコピー
+            </button>
+            <button
+              type="button"
+              id="print-btn"
+              class="btn btn-primary"
+              disabled
+            >
+              A4で印刷 / PDF保存
+            </button>
+          </div>
+        </div>
+        <p class="dev-notice" id="dev-notice" hidden>
+          開発用ローカル鍵（.astro/ggj27-dev-cert-key.json）で検証中です。本番では
+          GitHub Secrets の GGJ_CERT_PRIVATE_KEY が使用されます。
+        </p>
+      </header>
+
+      <main class="workspace">
+        <article
+          class="cert-sheet"
+          id="cert-sheet"
+          data-state="verifying"
+          aria-label="Global Game Jam 2027 完走証明書"
+        >
+          <div class="poster-stage">
+            <img
+              src="/ggj27/assets/ggj27_poster.jpg"
+              alt="Global Game Jam 2027 瀬戸内会場 in 広島 ポスター"
+              class="poster-image"
+            />
+            <div class="poster-fade" aria-hidden="true"></div>
+          </div>
+
+          <section class="cert-card" aria-label="証明書記載内容">
+            <div class="cert-card-top">
+              <div class="cert-headings">
+                <p class="cert-en-kicker">CERTIFICATE OF COMPLETION</p>
+                <h1 class="cert-ja-title">完走証明書</h1>
+                <p class="cert-event-name">{event.titleJa}</p>
+              </div>
+              <div class="cert-seal" id="cert-seal" data-state="verifying">
+                <span class="seal-label" id="seal-label">
+                  CHECKING
+                </span>
+                <span class="seal-sub" id="seal-sub">
+                  署名確認中
+                </span>
+              </div>
+            </div>
+
+            <div class="cert-recipient-block">
+              <p class="cert-statement">
+                上記の者は
+                48時間のゲーム制作イベントを完走したことを証明します。
+              </p>
+              <div class="recipient-name-wrap">
+                <span class="recipient-name" id="cert-name">
+                  ---
+                </span>
+                <span class="recipient-honorific">殿</span>
+              </div>
+            </div>
+
+            <div class="cert-bottom-grid">
+              <dl class="cert-meta">
+                <div class="meta-row">
+                  <dt>証明書ID / ID</dt>
+                  <dd id="cert-id">---</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>発行日 / Issued</dt>
+                  <dd id="cert-issued-at">---</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>開催日程 / Dates</dt>
+                  <dd>{event.datesJa}</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>会場 / Venue</dt>
+                  <dd>{event.venueJa}</dd>
+                </div>
+                <div class="meta-row">
+                  <dt>発行 / Issuer</dt>
+                  <dd>{event.issuerJa}</dd>
+                </div>
+              </dl>
+
+              <div class="qr-panel">
+                <div
+                  class="qr-box"
+                  id="qr-box"
+                  aria-label="証明書検証用QRコード"
+                ></div>
+                <p class="qr-caption">
+                  改竄検知用QR
+                  <br />
+                  <span>Scan to verify</span>
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <div
+            class="cert-watermark"
+            id="cert-watermark"
+            aria-hidden="true"
+            hidden
+          >
+            <span id="cert-watermark-text">SAMPLE / 未署名</span>
+          </div>
+        </article>
+      </main>
+    </div>
+
+    <script
+      id="cert-config"
+      type="application/json"
+      is:inline
+      set:html={JSON.stringify(certConfig)}
+    />
+    <script>
+      import QRCode from "qrcode";
+      import { verifyCertToken } from "../../../lib/ggj27/cert-shared.mjs";
+
+      const configEl = document.getElementById("cert-config");
+      const config = configEl ? JSON.parse(configEl.textContent || "{}") : {};
+
+      const sheetEl = document.getElementById("cert-sheet");
+      const bannerEl = document.getElementById("status-banner");
+      const badgeEl = document.getElementById("status-badge");
+      const messageEl = document.getElementById("status-message");
+      const devNoticeEl = document.getElementById("dev-notice");
+      const printBtn = document.getElementById(
+        "print-btn",
+      ) as HTMLButtonElement | null;
+      const copyBtn = document.getElementById(
+        "copy-url-btn",
+      ) as HTMLButtonElement | null;
+
+      const certNameEl = document.getElementById("cert-name");
+      const certIdEl = document.getElementById("cert-id");
+      const certIssuedAtEl = document.getElementById("cert-issued-at");
+      const sealEl = document.getElementById("cert-seal");
+      const sealLabelEl = document.getElementById("seal-label");
+      const sealSubEl = document.getElementById("seal-sub");
+      const watermarkEl = document.getElementById("cert-watermark");
+      const watermarkTextEl = document.getElementById("cert-watermark-text");
+      const qrBoxEl = document.getElementById("qr-box");
+
+      function setVisualState(
+        state: "valid" | "tampered" | "unsigned" | "unconfigured",
+        badgeText: string,
+        messageText: string,
+        sealLabel: string,
+        sealSub: string,
+        watermarkText?: string,
+      ) {
+        if (sheetEl) sheetEl.dataset.state = state;
+        if (bannerEl) bannerEl.dataset.state = state;
+        if (sealEl) sealEl.dataset.state = state;
+        if (badgeEl) badgeEl.textContent = badgeText;
+        if (messageEl) messageEl.textContent = messageText;
+        if (sealLabelEl) sealLabelEl.textContent = sealLabel;
+        if (sealSubEl) sealSubEl.textContent = sealSub;
+
+        if (watermarkEl && watermarkTextEl) {
+          if (watermarkText) {
+            watermarkTextEl.textContent = watermarkText;
+            watermarkEl.hidden = false;
+          } else {
+            watermarkEl.hidden = true;
+          }
+        }
+
+        if (printBtn) {
+          printBtn.disabled = state !== "valid";
+        }
+        if (copyBtn) {
+          copyBtn.hidden = state !== "valid";
+        }
+      }
+
+      async function renderQrSvg(targetUrl: string) {
+        if (!qrBoxEl) return;
+        const svgMarkup = await QRCode.toString(targetUrl, {
+          type: "svg",
+          errorCorrectionLevel: "M",
+          margin: 1,
+          color: {
+            dark: "#0f172a",
+            light: "#ffffff",
+          },
+        });
+        const doc = new DOMParser().parseFromString(svgMarkup, "image/svg+xml");
+        const svgEl = doc.documentElement;
+        if (svgEl && svgEl.nodeName.toLowerCase() === "svg") {
+          svgEl.setAttribute("role", "img");
+          svgEl.setAttribute("aria-label", "証明書検証QRコード");
+          qrBoxEl.replaceChildren(document.importNode(svgEl, true));
+        }
+      }
+
+      function fillCertFields(id: string, name: string, issuedAt: string) {
+        if (certIdEl) certIdEl.textContent = id;
+        if (certNameEl) certNameEl.textContent = name;
+        if (certIssuedAtEl) certIssuedAtEl.textContent = issuedAt;
+      }
+
+      async function initCertificate() {
+        if (devNoticeEl && config.keyStatus === "dev-fallback") {
+          devNoticeEl.hidden = false;
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        const payloadToken = params.get("p") ?? "";
+        const signatureToken = params.get("sig") ?? "";
+        const hasAnyParam = Array.from(params.keys()).length > 0;
+
+        if (config.keyStatus === "unconfigured" || !config.publicKeyJwk) {
+          fillCertFields("UNCONFIGURED", "検証鍵未設定", "---");
+          setVisualState(
+            "unconfigured",
+            "署名設定待ち",
+            "公開鍵が設定されていないため、証明書の電子署名を検証できません（GitHub Secrets に GGJ_CERT_PRIVATE_KEY を設定してください）。",
+            "UNCONFIGURED",
+            "鍵未設定",
+            "UNCONFIGURED / 鍵未設定",
+          );
+          await renderQrSvg(window.location.href);
+          return;
+        }
+
+        if (!hasAnyParam) {
+          fillCertFields("GGJ27-SAMPLE", "サンプル 太郎", "2027-01-31");
+          setVisualState(
+            "unsigned",
+            "未署名プレビュー",
+            "これはパラメータ無しのプレビュー表示です。ご自身の署名付きURL（または印刷されたQRコード）からアクセスすると電子署名の検証と印刷が可能になります。",
+            "SAMPLE",
+            "未署名プレビュー",
+            "SAMPLE / 未署名",
+          );
+          await renderQrSvg(window.location.href);
+          return;
+        }
+
+        const result = await verifyCertToken({
+          payloadToken,
+          signatureToken,
+          publicKeyJwk: config.publicKeyJwk,
+        });
+
+        if (!result.valid) {
+          fillCertFields("INVALID", "署名検証エラー", "---");
+          setVisualState(
+            "tampered",
+            "改竄検知",
+            `電子署名の検証に失敗しました（${result.reason}）。URLの一部が改変されているか、正当な署名ではありません。`,
+            "INVALID",
+            "改竄検知",
+            "INVALID / 改竄検知",
+          );
+          await renderQrSvg(window.location.href);
+          return;
+        }
+
+        fillCertFields(result.data.id, result.data.name, result.data.issuedAt);
+        setVisualState(
+          "valid",
+          "署名検証済み",
+          `ECDSA P-256 電子署名の検証に成功しました（証明書ID: ${result.data.id}）。印刷したQRコードを読み取ると同じ検証画面が開きます。`,
+          "VERIFIED",
+          "電子署名検証済",
+        );
+        await renderQrSvg(window.location.href);
+      }
+
+      printBtn?.addEventListener("click", () => {
+        if (!printBtn.disabled) {
+          window.print();
+        }
+      });
+
+      copyBtn?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          const original = copyBtn.textContent;
+          copyBtn.textContent = "コピーしました";
+          window.setTimeout(() => {
+            copyBtn.textContent = original || "検証URLをコピー";
+          }, 1800);
+        } catch {
+          // Ignore clipboard errors in restricted contexts.
+        }
+      });
+
+      void initCertificate();
+    </script>
+
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+          "Yu Gothic", sans-serif;
+        background: #0f172a;
+        color: #0f172a;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .page-shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        background: #1e293b;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 0.85rem 1.25rem;
+        color: #f8fafc;
+      }
+
+      .toolbar-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1rem;
+      }
+
+      .status-banner {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 1 1 360px;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        white-space: nowrap;
+        background: #475569;
+        color: #f8fafc;
+      }
+
+      .status-banner[data-state="valid"] .status-badge {
+        background: #16a34a;
+        color: #ffffff;
+      }
+
+      .status-banner[data-state="tampered"] .status-badge {
+        background: #dc2626;
+        color: #ffffff;
+      }
+
+      .status-banner[data-state="unsigned"] .status-badge {
+        background: #0284c7;
+        color: #ffffff;
+      }
+
+      .status-banner[data-state="unconfigured"] .status-badge {
+        background: #d97706;
+        color: #ffffff;
+      }
+
+      .status-message {
+        margin: 0;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: #e2e8f0;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .btn {
+        appearance: none;
+        border: none;
+        border-radius: 8px;
+        padding: 0.55rem 1rem;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          opacity 0.15s ease,
+          transform 0.1s ease;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: #38bdf8;
+        color: #082f49;
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.14);
+        color: #f8fafc;
+      }
+
+      .dev-notice {
+        max-width: 960px;
+        margin: 0.55rem auto 0;
+        padding: 0.4rem 0.75rem;
+        border-radius: 6px;
+        background: rgba(245, 158, 11, 0.16);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        color: #fde68a;
+        font-size: 0.78rem;
+      }
+
+      .workspace {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 1.5rem 1rem 2.5rem;
+        overflow-x: auto;
+      }
+
+      /* A4 Portrait sheet (210mm x 297mm) */
+      .cert-sheet {
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        flex: 0 0 auto;
+        background: #ffffff;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .poster-stage {
+        position: relative;
+        width: 100%;
+        height: 222mm;
+        overflow: hidden;
+        background: #f3e8ff;
+      }
+
+      .poster-image {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center top;
+      }
+
+      .poster-fade {
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 24mm;
+        background: linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0) 0%,
+          rgba(255, 255, 255, 0.85) 75%,
+          #ffffff 100%
+        );
+        pointer-events: none;
+      }
+
+      .cert-card {
+        position: absolute;
+        left: 9mm;
+        right: 9mm;
+        bottom: 9mm;
+        min-height: 76mm;
+        padding: 5.5mm 7mm 5.5mm;
+        background: rgba(255, 255, 255, 0.96);
+        border: 1.5pt solid #1e293b;
+        border-radius: 4mm;
+        box-shadow: 0 6px 24px rgba(15, 23, 42, 0.16);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 3mm;
+      }
+
+      .cert-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 4mm;
+        border-bottom: 1pt solid #cbd5e1;
+        padding-bottom: 2.5mm;
+      }
+
+      .cert-en-kicker {
+        margin: 0;
+        font-size: 7.5pt;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: #0284c7;
+      }
+
+      .cert-ja-title {
+        margin: 0.5mm 0 0;
+        font-size: 16pt;
+        font-weight: 900;
+        line-height: 1.15;
+        color: #0f172a;
+      }
+
+      .cert-event-name {
+        margin: 0.8mm 0 0;
+        font-size: 9pt;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      .cert-seal {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-width: 28mm;
+        padding: 1.8mm 3mm;
+        border-radius: 2.5mm;
+        border: 1pt solid #64748b;
+        background: #f8fafc;
+        text-align: center;
+      }
+
+      .cert-seal[data-state="valid"] {
+        border-color: #15803d;
+        background: #f0fdf4;
+        color: #166534;
+      }
+
+      .cert-seal[data-state="tampered"] {
+        border-color: #b91c1c;
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .cert-seal[data-state="unsigned"],
+      .cert-seal[data-state="unconfigured"] {
+        border-color: #0369a1;
+        background: #f0f9ff;
+        color: #075985;
+      }
+
+      .seal-label {
+        font-size: 8pt;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+      }
+
+      .seal-sub {
+        font-size: 6.5pt;
+        font-weight: 700;
+        margin-top: 0.4mm;
+      }
+
+      .cert-recipient-block {
+        padding: 1mm 0;
+      }
+
+      .cert-statement {
+        margin: 0 0 1.5mm;
+        font-size: 8.5pt;
+        color: #334155;
+      }
+
+      .recipient-name-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 2.5mm;
+        border-bottom: 1.5pt solid #0f172a;
+        padding-bottom: 1.5mm;
+      }
+
+      .recipient-name {
+        font-size: 21pt;
+        font-weight: 900;
+        line-height: 1.15;
+        color: #0f172a;
+        overflow-wrap: anywhere;
+      }
+
+      .recipient-honorific {
+        font-size: 12pt;
+        font-weight: 700;
+        color: #334155;
+        white-space: nowrap;
+      }
+
+      .cert-bottom-grid {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 5mm;
+      }
+
+      .cert-meta {
+        margin: 0;
+        flex: 1;
+        display: grid;
+        gap: 1mm;
+        font-size: 7.5pt;
+        line-height: 1.35;
+      }
+
+      .meta-row {
+        display: grid;
+        grid-template-columns: 28mm 1fr;
+        gap: 2mm;
+      }
+
+      .meta-row dt {
+        font-weight: 700;
+        color: #475569;
+      }
+
+      .meta-row dd {
+        margin: 0;
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      .qr-panel {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1mm;
+      }
+
+      .qr-box {
+        width: 24mm;
+        height: 24mm;
+        padding: 1.2mm;
+        background: #ffffff;
+        border: 0.75pt solid #cbd5e1;
+        border-radius: 1.5mm;
+      }
+
+      .qr-box :global(svg) {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .qr-caption {
+        margin: 0;
+        text-align: center;
+        font-size: 6.2pt;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #334155;
+      }
+
+      .qr-caption span {
+        font-weight: 600;
+        color: #64748b;
+      }
+
+      .cert-watermark {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 10;
+      }
+
+      .cert-watermark span {
+        transform: rotate(-28deg);
+        padding: 4mm 12mm;
+        border: 3pt solid rgba(220, 38, 38, 0.72);
+        border-radius: 4mm;
+        background: rgba(255, 255, 255, 0.78);
+        color: rgba(220, 38, 38, 0.86);
+        font-size: 28pt;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        text-align: center;
+      }
+
+      .cert-sheet[data-state="unsigned"] .cert-watermark span {
+        border-color: rgba(2, 132, 199, 0.65);
+        color: rgba(2, 132, 199, 0.8);
+      }
+
+      @media screen and (max-width: 840px) {
+        .workspace {
+          padding: 0.75rem;
+        }
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff;
+        }
+
+        .no-print {
+          display: none !important;
+        }
+
+        .workspace {
+          padding: 0;
+          margin: 0;
+          overflow: visible;
+        }
+
+        .cert-sheet {
+          box-shadow: none;
+          margin: 0;
+          page-break-after: avoid;
+        }
+      }
+    </style>
+  </body>
+</html>

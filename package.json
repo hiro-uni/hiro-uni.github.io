@@ -9,6 +9,8 @@
     "preview": "astro preview",
     "astro": "astro",
     "fetch-ogp": "node scripts/fetch-ogp.mjs",
+    "cert:keygen": "node scripts/generate-cert-keys.mjs",
+    "cert:issue": "node scripts/issue-certs.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier . --write",
@@ -18,10 +20,12 @@
     "@astrojs/mdx": "^7.0.3",
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.1.1",
+    "qrcode": "^1.5.4",
     "three": "^0.182.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@types/qrcode": "^1.5.6",
     "eslint": "^10.14.0",
     "eslint-plugin-astro": "^1.7.0",
     "globals": "^17.14.0",

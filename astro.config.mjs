@@ -52,8 +52,13 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      filter: (page) =>
-        new URL(page).pathname !== "/interview/ggj26_organizer/",
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return (
+          pathname !== "/interview/ggj26_organizer/" &&
+          pathname !== "/ggj/cert/27/"
+        );
+      },
       serialize: (item) => {
         const pathname = new URL(item.url).pathname;
         if (pathname === "/ggj/" || pathname === "/ggj/en/") {

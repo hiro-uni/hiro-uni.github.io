@@ -32,6 +32,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
+    environment: github-pages
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,11 +71,25 @@ jobs:
         run: node scripts/fetch-ogp.mjs
         working-directory: ${{ env.BUILD_PATH }}
       - name: Build with Astro
+        env:
+          GGJ_CERT_PRIVATE_KEY: ${{ secrets.GGJ_CERT_PRIVATE_KEY }}
         run: |
           ${{ steps.detect-package-manager.outputs.runner }} astro build \
             --site "${{ steps.pages.outputs.origin }}" \
             --base "${{ steps.pages.outputs.base_path }}"
         working-directory: ${{ env.BUILD_PATH }}
+      - name: Issue GGJ27 certificate URLs
+        env:
+          GGJ_CERT_PRIVATE_KEY: ${{ secrets.GGJ_CERT_PRIVATE_KEY }}
+        run: node scripts/issue-certs.mjs --site "${{ steps.pages.outputs.origin }}"
+        working-directory: ${{ env.BUILD_PATH }}
+      - name: Upload GGJ27 signed certificate URLs
+        if: ${{ hashFiles('.cert-output/ggj27-cert-urls.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ggj27-cert-urls
+          path: ${{ env.BUILD_PATH }}/.cert-output/
+          retention-days: 30
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

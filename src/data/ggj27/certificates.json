@@ -1,0 +1,30 @@
+{
+  "event": {
+    "code": "ggj27",
+    "titleJa": "Global Game Jam 2027 瀬戸内会場 in 広島",
+    "titleEn": "Global Game Jam 2027 Setouchi Site in Hiroshima",
+    "datesJa": "2027年1月29日(金)〜1月31日(日)",
+    "datesEn": "Jan 29 – Jan 31, 2027",
+    "venueJa": "広島工業大学 五日市キャンパス 新4号館 4階418号室 (HIT Innovation Lab)",
+    "venueEn": "HIT Innovation Lab, Room 418, New Bldg. 4, Hiroshima Institute of Technology",
+    "issuerJa": "広島工業大学 IoT・AI・データサイエンス教育研究推進センター / 広島Unity勉強会",
+    "issuerEn": "HIT Center for IoT, AI & Data Science Education and Research / Hiroshima Unity Study Group"
+  },
+  "participants": [
+    {
+      "id": "GGJ27-001",
+      "name": "山田 太郎",
+      "issuedAt": "2027-01-31"
+    },
+    {
+      "id": "GGJ27-002",
+      "name": "Setouchi Creator",
+      "issuedAt": "2027-01-31"
+    },
+    {
+      "id": "GGJ27-003",
+      "name": "瀬戸内 花子",
+      "issuedAt": "2027-01-31"
+    }
+  ]
+}
