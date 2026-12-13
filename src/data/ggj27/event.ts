@@ -2,6 +2,8 @@ export const GGJ_SITE_URL = "https://hiro-uni.github.io";
 export const GGJ_CONNPASS_URL = "https://hirouni.connpass.com/event/408904/";
 export const GGJ_CONNPASS_INQUIRY_URL =
   "https://hirouni.connpass.com/event/408904/inquiry/";
+export const GGJ_OGP_IMAGE_URL =
+  "https://hiro-uni.github.io/ggj27/assets/banner_ogp.jpg";
 export const GGJ_HERO_IMAGE_URL =
   "https://hiro-uni.github.io/ggj27/assets/jam/hero-hiroshima.jpg";
 export const GGJ_HERO_IMAGE_WEBP_URL =
@@ -54,6 +56,7 @@ export function createEventJsonLd(lang: "ja" | "en", setouchiLogoSrc: string) {
       },
     },
     image: [
+      GGJ_OGP_IMAGE_URL,
       GGJ_HERO_IMAGE_URL,
       GGJ_HERO_IMAGE_WEBP_URL,
       new URL(setouchiLogoSrc, GGJ_SITE_URL).href,

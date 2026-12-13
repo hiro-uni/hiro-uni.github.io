@@ -6,7 +6,7 @@ import { Image } from "astro:assets";
 import hiroshimaLogo from "../assets/ggj27/ggj27_logo.png";
 import setouchiLogo from "../assets/ggj27/ggj_setouchi_logo.png";
 import GgjFooter from "../components/ggj/GgjFooter.astro";
-import { GGJ_HERO_IMAGE_URL, createEventJsonLd } from "../data/ggj27/event";
+import { GGJ_OGP_IMAGE_URL, createEventJsonLd } from "../data/ggj27/event";
 
 interface Props {
   lang: "ja" | "en";
@@ -69,12 +69,15 @@ const eventData = createEventJsonLd(lang, setouchiLogo.src);
     />
     <meta property="og:locale" content={isEn ? "en_US" : "ja_JP"} />
     <meta property="og:locale:alternate" content={isEn ? "ja_JP" : "en_US"} />
-    <meta property="og:image" content={GGJ_HERO_IMAGE_URL} />
+    <meta property="og:image" content={GGJ_OGP_IMAGE_URL} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1220" />
+    <meta property="og:image:height" content="624" />
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={ogTitle} />
     <meta name="twitter:description" content={ogDescription} />
-    <meta name="twitter:image" content={GGJ_HERO_IMAGE_URL} />
+    <meta name="twitter:image" content={GGJ_OGP_IMAGE_URL} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
 
     {preloadHeroFont && (
