@@ -27,7 +27,7 @@ if (writeEnv) {
   console.log(`Updated ${envPath} with GGJ_CERT_PRIVATE_KEY.`);
 }
 
-console.log("=== GGJ27 Certificate ECDSA P-256 Keypair ===");
+console.log("=== GGJ27 Certificate ECDSA P-384 Keypair ===");
 console.log("");
 console.log("1) GitHub Secret Name: GGJ_CERT_PRIVATE_KEY");
 console.log("   Secret Value (paste the single line below):");

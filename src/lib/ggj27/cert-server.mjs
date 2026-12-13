@@ -41,7 +41,7 @@ export function loadLocalEnv(rootDir) {
 }
 
 /**
- * Parse a private key string (JWK JSON or PEM) into a P-256 EC private JWK.
+ * Parse a private key string (JWK JSON or PEM) into a P-384 EC private JWK.
  * @param {string} rawKey
  * @returns {JsonWebKey}
  */
@@ -63,17 +63,17 @@ export function parsePrivateKeyToJwk(rawKey) {
   if (
     !jwk ||
     jwk.kty !== "EC" ||
-    jwk.crv !== "P-256" ||
+    jwk.crv !== "P-384" ||
     typeof jwk.d !== "string" ||
     typeof jwk.x !== "string" ||
     typeof jwk.y !== "string"
   ) {
-    throw new Error("Private key must be a valid ECDSA P-256 keypair");
+    throw new Error("Private key must be a valid ECDSA P-384 keypair");
   }
 
   return {
     kty: "EC",
-    crv: "P-256",
+    crv: "P-384",
     x: jwk.x,
     y: jwk.y,
     d: jwk.d,
@@ -90,7 +90,7 @@ export function parsePrivateKeyToJwk(rawKey) {
 export function toPublicJwk(privateJwk) {
   return {
     kty: "EC",
-    crv: "P-256",
+    crv: "P-384",
     x: privateJwk.x,
     y: privateJwk.y,
     ext: true,
@@ -99,11 +99,11 @@ export function toPublicJwk(privateJwk) {
 }
 
 /**
- * Generate a fresh ECDSA P-256 keypair as JWK objects.
+ * Generate a fresh ECDSA P-384 keypair as JWK objects.
  */
 export async function generateCertKeyPair() {
   const keyPair = await webcrypto.subtle.generateKey(
-    { name: "ECDSA", namedCurve: "P-256" },
+    { name: "ECDSA", namedCurve: "P-384" },
     true,
     ["sign", "verify"],
   );
@@ -150,9 +150,14 @@ export async function resolveCertSigningConfig({
   const devKeyPath = path.join(rootDir, DEV_KEY_RELATIVE_PATH);
   let privateJwk;
   if (fs.existsSync(devKeyPath)) {
-    const stored = fs.readFileSync(devKeyPath, "utf8");
-    privateJwk = parsePrivateKeyToJwk(stored);
-  } else {
+    try {
+      const stored = fs.readFileSync(devKeyPath, "utf8");
+      privateJwk = parsePrivateKeyToJwk(stored);
+    } catch {
+      privateJwk = null;
+    }
+  }
+  if (!privateJwk) {
     const generated = await generateCertKeyPair();
     privateJwk = generated.privateJwk;
     fs.mkdirSync(path.dirname(devKeyPath), { recursive: true });
@@ -168,7 +173,7 @@ export async function resolveCertSigningConfig({
 }
 
 /**
- * Sign a canonical Base64URL payload token with an ECDSA P-256 private JWK.
+ * Sign a canonical Base64URL payload token with an ECDSA P-384 private JWK.
  * @param {string} payloadToken
  * @param {JsonWebKey} privateJwk
  * @returns {Promise<string>}
@@ -177,12 +182,12 @@ export async function signPayloadToken(payloadToken, privateJwk) {
   const cryptoKey = await webcrypto.subtle.importKey(
     "jwk",
     privateJwk,
-    { name: "ECDSA", namedCurve: "P-256" },
+    { name: "ECDSA", namedCurve: "P-384" },
     false,
     ["sign"],
   );
   const signatureBuffer = await webcrypto.subtle.sign(
-    { name: "ECDSA", hash: "SHA-256" },
+    { name: "ECDSA", hash: "SHA-384" },
     cryptoKey,
     textEncoder.encode(payloadToken),
   );

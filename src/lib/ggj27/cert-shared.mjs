@@ -129,7 +129,7 @@ export function buildSignedCertUrl(siteOrigin, payloadToken, signatureToken) {
 }
 
 /**
- * Verify an ECDSA P-256 signed certificate token using Web Crypto API.
+ * Verify an ECDSA P-384 signed certificate token using Web Crypto API.
  * Works identically in browsers and Node 22+.
  * @param {{ payloadToken: string, signatureToken: string, publicKeyJwk: JsonWebKey }} params
  * @returns {Promise<{ valid: true, data: { v: number, ev: string, id: string, name: string, issuedAt: string } } | { valid: false, reason: string }>}
@@ -158,8 +158,8 @@ export async function verifyCertToken({
     return { valid: false, reason: "Invalid signature encoding" };
   }
 
-  // IEEE P1363 ECDSA P-256 signatures are always 64 bytes (r || s).
-  if (signatureBytes.length !== 64) {
+  // IEEE P1363 ECDSA P-384 signatures are always 96 bytes (r || s).
+  if (signatureBytes.length !== 96) {
     return { valid: false, reason: "Invalid signature length" };
   }
 
@@ -167,12 +167,12 @@ export async function verifyCertToken({
     const cryptoKey = await globalThis.crypto.subtle.importKey(
       "jwk",
       publicKeyJwk,
-      { name: "ECDSA", namedCurve: "P-256" },
+      { name: "ECDSA", namedCurve: "P-384" },
       false,
       ["verify"],
     );
     const verified = await globalThis.crypto.subtle.verify(
-      { name: "ECDSA", hash: "SHA-256" },
+      { name: "ECDSA", hash: "SHA-384" },
       cryptoKey,
       signatureBytes,
       textEncoder.encode(payloadToken),
