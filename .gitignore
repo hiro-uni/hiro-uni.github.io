@@ -18,6 +18,7 @@ pnpm-debug.log*
 .env.production
 
 # certificate issuance output (contains signed URLs)
+cert-output/
 .cert-output/
 
 # macOS-specific files

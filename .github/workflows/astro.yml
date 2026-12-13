@@ -84,11 +84,11 @@ jobs:
         run: node scripts/issue-certs.mjs --site "${{ steps.pages.outputs.origin }}"
         working-directory: ${{ env.BUILD_PATH }}
       - name: Upload GGJ27 signed certificate URLs
-        if: ${{ hashFiles('.cert-output/ggj27-cert-urls.json') != '' }}
+        if: ${{ hashFiles('cert-output/ggj27-cert-urls.json') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ggj27-cert-urls
-          path: ${{ env.BUILD_PATH }}/.cert-output/
+          path: ${{ env.BUILD_PATH }}/cert-output/
           retention-days: 30
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

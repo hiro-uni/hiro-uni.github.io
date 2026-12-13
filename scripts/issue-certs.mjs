@@ -18,7 +18,7 @@ const rootDir = path.resolve(__dirname, "..");
 function parseArgs(argv) {
   const opts = {
     site: "https://hiro-uni.github.io",
-    outDir: path.join(rootDir, ".cert-output"),
+    outDir: path.join(rootDir, "cert-output"),
   };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--site" && argv[i + 1]) {
